@@ -115,7 +115,9 @@ def line(slide, x1, y1, x2, y2, color="line", width=0.75, head=False, kind=MSO_C
     return c
 
 
-def title(slide, t):
+def title(slide, t, kicker=None):
+    if kicker:  # section heading the judging rubric looks for
+        text(slide, M, 0.45, CW, 0.3, [[(kicker.upper(), S["caption"], "accent", True)]], name="!!kicker")
     text(slide, M, 0.55, CW, 0.9, [[(t, S["title"], "text", True)]], anchor=MSO_ANCHOR.BOTTOM, name="!!title")
 
 
@@ -143,7 +145,7 @@ def lay_title(s, d):
 
 
 def lay_stats(s, d):
-    title(s, d["title"])
+    title(s, d["title"], d.get("kicker"))
     n, g = len(d["stats"]), T["gap"]
     w = (CW - g * (n - 1)) / n
     for i, st in enumerate(d["stats"]):
@@ -180,13 +182,13 @@ def _rows(s, head, rows, cols, y0, rh, styles):
 
 
 def lay_table(s, d):
-    title(s, d["title"])
+    title(s, d["title"], d.get("kicker"))
     _rows(s, d["head"], d["rows"], [4.4, CW - 4.4], 1.95, 0.88,
           lambda j, _: (S["body"], "text", True) if j == 0 else (S["body"], "muted"))
 
 
 def lay_loop(s, d):
-    title(s, d["title"])
+    title(s, d["title"], d.get("kicker"))
     g, h = 0.6, 1.85
     w = (CW - 2 * g) / 3
     xs, y1, y2 = [M + i * (w + g) for i in range(3)], 1.95, 1.95 + h + g
@@ -204,7 +206,7 @@ def lay_loop(s, d):
 
 
 def lay_rows(s, d):
-    title(s, d["title"])
+    title(s, d["title"], d.get("kicker"))
     h, g = 1.1, 0.3
     for i, st in enumerate(d["rows"]):
         step_card(s, M, 1.9 + i * (h + g), CW, h, st, name_size=S["lead"] - 2, body_size=S["body"])
@@ -213,7 +215,7 @@ def lay_rows(s, d):
 
 
 def lay_flow(s, d):
-    title(s, d["title"])
+    title(s, d["title"], d.get("kicker"))
     g, h, y = 0.8, 1.55, 1.95
     w = (CW - 2 * g) / 3
     xs = [M + i * (w + g) for i in range(3)]
@@ -241,7 +243,7 @@ def lay_flow(s, d):
 
 
 def lay_privacy(s, d):
-    title(s, d["title"])
+    title(s, d["title"], d.get("kicker"))
     a, x0, w, y = d["arch"], M, 6.0, 2.35
     text(s, x0, 1.85, w, 0.35, [[(d["arch_label"].upper(), S["caption"], "accent", True)]], align=PP_ALIGN.CENTER)
     node = lambda n, x, yy, ww: box(s, x, yy, ww, 0.95, align=PP_ALIGN.CENTER, paras=[
@@ -261,7 +263,7 @@ def lay_privacy(s, d):
 
 
 def lay_compare(s, d):
-    title(s, d["title"])
+    title(s, d["title"], d.get("kicker"))
     cols = [4.6, 2.3, 2.4, CW - 9.3]
     hl = M + sum(cols[:3])  # tint "our" column instead of a border
     box(s, hl - 0.05, 1.85, cols[3] + 0.05, 0.6 + 0.85 * len(d["rows"]) + 0.1, fill="card", line=None)

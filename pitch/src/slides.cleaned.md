@@ -22,6 +22,7 @@ notes: 5 seconds. Track — Future of Work. Open with the tagline, then move.
 
 ```yaml
 layout: stats
+kicker: Problem Statement
 transition: {type: push, dir: u, dur: 0.6}
 title: Expertise leaves when people leave
 stats:
@@ -40,6 +41,7 @@ notes: |
 
 ```yaml
 layout: table
+kicker: Existing Solutions and Limitations
 transition: {type: fade, dur: 0.4}
 title: Storing knowledge isn't transferring it
 head: [Today's tools, Where they fall short]
@@ -58,6 +60,7 @@ notes: |
 
 ```yaml
 layout: loop
+kicker: Proposed Solutions
 transition: {type: push, dir: l, dur: 0.6}
 title: One loop, expert to successor
 steps:

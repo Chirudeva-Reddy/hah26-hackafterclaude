@@ -25,7 +25,7 @@ Export a PDF for organizers as `Continuity_AI_Final_Pitch.pdf` before sharing th
 ## What changed from the original deck
 
 - **Copy:** cut word count roughly in half. Titles are short claims ("Storing knowledge isn't transferring it"). Card text is one fragment each.
-- **Chrome removed:** section kickers, the `CONTINUITY AI / FUTURE OF WORK` footer, `02 / 09` page counters, and corner blobs on content slides. Blobs stay on the title and demo slides.
+- **Chrome removed:** section labels (except the rubric headings on slides 2–4), the `CONTINUITY AI / FUTURE OF WORK` footer, `02 / 09` page counters, and corner blobs on content slides. Blobs stay on the title and demo slides.
 - **Type:** body text is 18–20pt (was 9–11pt), captions 14pt, titles 40pt.
 - **Slide 2:** four cost bullets are now one line under the stats.
 - **Slide 4:** the six-step loop is named by verb (capture → … → verify), replacing the footer chain.
