@@ -1,0 +1,24 @@
+{
+  "canvas": {"w": 13.333, "h": 7.5, "margin": 0.75},
+  "font": "Arial",
+  "color": {
+    "bg": "070B25",
+    "card": "111B41",
+    "card_hi": "172655",
+    "line": "344B8C",
+    "accent": "8DF1FF",
+    "text": "F5F7FF",
+    "muted": "B7C6EC",
+    "caption": "8E9FD0"
+  },
+  "size": {
+    "display": 60,
+    "title": 40,
+    "stat": 60,
+    "lead": 24,
+    "body": 20,
+    "small": 18,
+    "caption": 14
+  },
+  "gap": 0.4
+}
