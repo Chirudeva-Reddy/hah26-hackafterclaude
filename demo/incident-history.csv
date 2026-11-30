@@ -1,0 +1,5 @@
+ticket,service,impact,activity
+INC-184,Atlas API,Elevated checkout failures,Connection pool timeout. Maya Chen recovered service and noted the cluster was healthy. No diagnostic decision was recorded.
+INC-207,Atlas API,Intermittent 503 responses,Connection pool saturation resurfaced. Maya Chen owned incident triage. The incident escalation trigger was left blank.
+REL-58,Release Engineering,Delayed release,Release rollback decision required a manual approval after a migration. Ticket recorded the outcome.
+FIN-31,Revenue Sync,Delayed partner reconciliation,Vendor dependency delayed the overnight report. Maya confirmed the delivery record before opening reconciliation.

@@ -1,0 +1,2 @@
+INC-231 — Atlas checkout timeouts
+Atlas API returned intermittent 503s while connection acquisition latency climbed. The on-call handoff recorded that Maya coordinated recovery with the database team. The handoff did not record the decision steps or how Maya determined when to escalate.

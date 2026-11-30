@@ -1,0 +1,4 @@
+Release Engineering — release checklist
+Open the deployment ticket and verify the staged build and incident owner.
+Record the release rollback checkpoint before starting a rollout.
+For release rollback decisions, when the migration is non-reversible, pause the rollout and request approval from the release lead.

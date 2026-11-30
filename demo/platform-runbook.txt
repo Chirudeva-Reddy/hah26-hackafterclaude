@@ -1,0 +1,6 @@
+Platform Engineering — routine operations
+Atlas API runs on the PostgreSQL cluster and uses PgBouncer connection pools.
+Check Atlas API request latency and connection saturation at the beginning of every on-call shift.
+Record release rollback checkpoints in the deployment ticket and verify the previous build remains available.
+For monthly reporting, verify the Revenue Sync close totals with the Finance Ops reviewer.
+For Revenue Sync vendor dependency, confirm the delivery record on the partner status page before marking the batch complete.
