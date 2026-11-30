@@ -116,8 +116,11 @@ def line(slide, x1, y1, x2, y2, color="line", width=0.75, head=False, kind=MSO_C
 
 
 def title(slide, t, kicker=None):
-    if kicker:  # section heading the judging rubric looks for
-        text(slide, M, 0.45, CW, 0.3, [[(kicker.upper(), S["caption"], "accent", True)]], name="!!actor-kicker")
+    if kicker:  # section heading the judging rubric looks for: it is the slide title, the claim sits under it
+        text(slide, M, 0.35, CW, 0.7, [[(kicker, S["title"] - 6, "text", True)]], anchor=MSO_ANCHOR.BOTTOM,
+             name="!!actor-kicker")
+        text(slide, M, 1.08, CW, 0.45, [[(t, S["lead"] - 2, "accent", True)]], name="!!actor-title")
+        return
     text(slide, M, 0.55, CW, 0.9, [[(t, S["title"], "text", True)]], anchor=MSO_ANCHOR.BOTTOM, name="!!actor-title")
 
 
