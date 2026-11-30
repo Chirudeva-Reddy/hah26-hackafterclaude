@@ -34,7 +34,7 @@ costs_label: Business consequences
 costs: [Loss of undocumented expertise, Longer employee onboarding, Repeated mistakes and operational disruptions, Heavy dependency on a few experienced people]
 source: "Source: APQC, The Great Retirement: Knowledge Loss, AI and the Workforce Shift (2025). Global survey, not UAE-specific."
 notes: |
-  25 seconds. Lead with 84%, land on 8%. Then the four costs in one breath.
+  25 seconds. Read the intro line, lead with 84%, land on 8%, then the four consequences.
   https://www.apqc.org/resource-library/resource-listing/great-retirement-knowledge-loss-ai-and-workforce-shift-survey
   https://www.apqc.org/resource-library/resource/navigating-great-retirement-km-ai
 ```
