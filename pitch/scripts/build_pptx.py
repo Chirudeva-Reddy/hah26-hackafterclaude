@@ -92,7 +92,7 @@ def box(slide, x, y, w, h, fill="card", line="line", name=None, paras=None, alig
 
 def step_card(slide, x, y, w, h, st, name_size=S["body"], body_size=S["small"]):
     """Numbered step card. Named !!sNN so PowerPoint Morph pairs it across slides."""
-    return box(slide, x, y, w, h, name=f"!!s{st['n']}", paras=[
+    return box(slide, x, y, w, h, name=f"!!actor-step{st['n']}", paras=[
         [(st["n"] + "  ", name_size, "accent", True), (st["name"], name_size, "text", True)],
         [(st["body"], body_size, "muted")],
     ])
@@ -117,31 +117,45 @@ def line(slide, x1, y1, x2, y2, color="line", width=0.75, head=False, kind=MSO_C
 
 def title(slide, t, kicker=None):
     if kicker:  # section heading the judging rubric looks for
-        text(slide, M, 0.45, CW, 0.3, [[(kicker.upper(), S["caption"], "accent", True)]], name="!!kicker")
-    text(slide, M, 0.55, CW, 0.9, [[(t, S["title"], "text", True)]], anchor=MSO_ANCHOR.BOTTOM, name="!!title")
+        text(slide, M, 0.45, CW, 0.3, [[(kicker.upper(), S["caption"], "accent", True)]], name="!!actor-kicker")
+    text(slide, M, 0.55, CW, 0.9, [[(t, S["title"], "text", True)]], anchor=MSO_ANCHOR.BOTTOM, name="!!actor-title")
 
 
 def caption(slide, t, y=6.7, h=0.4):
     text(slide, M, y, CW, h, [[(t, S["caption"], "caption")]])
 
 
-def picture(slide, f, x, y, w):
-    slide.shapes.add_picture(str(ASSETS / f), Inches(x), Inches(y), width=Inches(w))
+# Morph scene actors (morph-ppt method): the same four art pieces live on every slide
+# under fixed !!scene-* names. Between slides they glide; on content slides they are
+# "ghosted" just past an edge instead of deleted, so Morph slides them out, not pops them.
+# Ghost moves happen beyond one edge only, so the early->late swap is never visible.
+# (file, title, early content, late content, closing) as (x, y, width) in inches
+SCENE = {
+    "!!scene-blob-a": ("blob.png", (-2.2, 4.73, 7.87), (-9.0, 4.73, 7.87), (-7.5, -2.0, 5.87), (-1.6, -2.0, 5.87)),
+    "!!scene-blob-b": ("blob.png", (9.53, -2.48, 5.33), (14.0, -2.48, 5.33), (14.0, 4.47, 7.73), (8.93, 4.47, 7.73)),
+    "!!scene-orb-corner": ("bubbles.png", (10.21, 5.2, 2.8), (12.27, -0.73, 1.87), (12.27, -0.73, 1.87),
+                           (10.67, 0.4, 1.76)),
+    "!!scene-orb-b": ("bubbles.png", (-0.84, -0.6, 2.67), (-3.5, -0.6, 2.67), (-3.5, 5.81, 1.71), (0.32, 5.81, 1.71)),
+}
+STAGE = {"title": 1, "early": 2, "late": 3, "closing": 4}
+
+
+def scene(slide, stage):
+    for name, spec in SCENE.items():
+        x, y, w = spec[STAGE[stage]]
+        pic = slide.shapes.add_picture(str(ASSETS / spec[0]), Inches(x), Inches(y), width=Inches(w))
+        pic.name = name
 
 
 # ---------- layouts (one per layout family in the source deck) ----------
 
 def lay_title(s, d):
-    # source art positions, scaled 10" -> 13.333"
-    for f, x, y, w in [("blob.png", -2.2, 4.73, 7.87), ("blob.png", 9.53, -2.48, 5.33),
-                       ("bubbles.png", 10.21, 5.2, 2.8), ("bubbles.png", -0.84, -0.6, 2.67)]:
-        picture(s, f, x, y, w)
     text(s, 2, 1.6, W - 4, 4.2, [
         [(d["kicker"].upper(), S["caption"] + 2, "accent", True)],
         [(d["title"].upper(), S["display"] + 12, "accent", True)],
         [(d["subtitle"], S["lead"] + 4, "text", True)],
         [(d["tagline"], S["lead"], "muted", False, True)],
-    ], align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, name="!!title", space=10)
+    ], align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, name="!!actor-title", space=10)
 
 
 def lay_stats(s, d):
@@ -264,30 +278,35 @@ def lay_privacy(s, d):
 
 def lay_compare(s, d):
     title(s, d["title"], d.get("kicker"))
-    cols = [4.6, 2.3, 2.4, CW - 9.3]
+    cols = [4.9, 2.2, 2.2, CW - 9.3]
+    n, y0 = len(d["rows"]), 1.7
+    rh = min(0.85, 3.2 / n)
+    b = S["body"] if n <= 5 else S["small"] - 2  # 16pt when the full feature list is shown
     hl = M + sum(cols[:3])  # tint "our" column instead of a border
-    box(s, hl - 0.05, 1.85, cols[3] + 0.05, 0.6 + 0.85 * len(d["rows"]) + 0.1, fill="card", line=None)
+    box(s, hl - 0.05, y0 - 0.1, cols[3] + 0.05, 0.6 + rh * n + 0.15, fill="card", line=None)
 
     def style(j, cell):
         if j == 0:
-            return S["body"], "text", True
+            return b, "text", True
         if cell == "✓":
-            return S["lead"] + 4, "accent", True
-        return S["small"], "accent" if j == 3 else "muted", j == 3
+            return b + 6, "accent", True
+        return b, "accent" if j == 3 else "muted", j == 3
 
-    _rows(s, d["head"], d["rows"], cols, 1.95, 0.85, style)
-    caption(s, d["caption"], y=6.2, h=0.8)
+    _rows(s, d["head"], d["rows"], cols, y0, rh, style)
+    yb = y0 + 0.5 + rh * n + 0.2
+    text(s, M, yb, CW, 7.25 - yb, [
+        [(d["note"], b, "muted")],
+        [(d["claim"], b, "accent", True)],
+        [(d["caption"], S["caption"], "caption")],
+    ], space=6)
 
 
 def lay_closing(s, d):
-    for f, x, y, w in [("blob.png", -1.6, -2.0, 5.87), ("bubbles.png", 10.67, 0.4, 1.76),
-                       ("blob.png", 8.93, 4.47, 7.73), ("bubbles.png", 0.32, 5.81, 1.71)]:
-        picture(s, f, x, y, w)
     text(s, 2, 1.5, W - 4, 4.3, [
         [(d["kicker"].upper(), S["caption"] + 4, "accent", True)],
         [(d["title"], S["title"] + 4, "text", True)],
         [(d["tagline"], S["lead"] + 4, "accent", True)],
-    ], align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, name="!!title", space=14)
+    ], align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, name="!!actor-title", space=14)
     text(s, 2, 6.85, W - 4, 0.3, [[(d["credit"], S["caption"], "caption")]], align=PP_ALIGN.CENTER)
 
 
@@ -341,11 +360,13 @@ def build(slides):
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(W), Inches(H)
     blank = prs.slide_layouts[6]
-    for d in slides:
+    for i, d in enumerate(slides):
         s = prs.slides.add_slide(blank)
         s.background.fill.solid()
         s.background.fill.fore_color.rgb = C["bg"]
-        LAYOUTS[d["layout"]](s, d)
+        lay = d["layout"]
+        scene(s, lay if lay in ("title", "closing") else "early" if i < len(slides) / 2 else "late")
+        LAYOUTS[lay](s, d)
         s.notes_slide.notes_text_frame.text = d.get("notes", "").strip()
         inject_transition(s, d["transition"])
     return prs

@@ -23,7 +23,7 @@ notes: 5 seconds. Track — Future of Work. Open with the tagline, then move.
 ```yaml
 layout: stats
 kicker: Problem Statement
-transition: {type: push, dir: u, dur: 0.6}
+transition: {type: morph, dur: 1.0}
 title: Expertise leaves when people leave
 stats:
   - {value: 84%, label: Leaders worried about retiree knowledge loss}
@@ -42,7 +42,7 @@ notes: |
 ```yaml
 layout: table
 kicker: Existing Solutions and Limitations
-transition: {type: fade, dur: 0.4}
+transition: {type: morph, dur: 0.8}
 title: Storing knowledge isn't transferring it
 head: [Today's tools, Where they fall short]
 rows:
@@ -61,7 +61,7 @@ notes: |
 ```yaml
 layout: loop
 kicker: Proposed Solutions
-transition: {type: push, dir: l, dur: 0.6}
+transition: {type: morph, dur: 0.8}
 title: One loop, expert to successor
 steps:
   - {n: "01", name: Continuous capture, body: Record decisions as work happens}
@@ -81,6 +81,7 @@ notes: |
 
 ```yaml
 layout: rows
+kicker: Continuous Knowledge Capture & Extraction
 transition: {type: morph, dur: 1.0}
 title: Don't wait until employees leave
 rows:
@@ -99,6 +100,7 @@ notes: |
 
 ```yaml
 layout: flow
+kicker: Knowledge Transfer & Verification
 transition: {type: morph, dur: 1.0}
 title: Captured ≠ transferred
 kb: {n: "04", name: Verified knowledge base, body: Procedures and decision reasoning}
@@ -117,7 +119,8 @@ notes: |
 
 ```yaml
 layout: privacy
-transition: {type: fade, dur: 0.4}
+kicker: Privacy-First Architecture
+transition: {type: morph, dur: 0.8}
 title: Your knowledge stays in-house
 arch_label: Proposed · company-controlled
 arch:
@@ -137,31 +140,36 @@ notes: |
   Also: knowledge graphs, local embedding models.
 ```
 
-## 8. Differentiation
+## 8. Differentiation (full table, as in the original deck)
 
 ```yaml
 layout: compare
-transition: {type: fade, dur: 0.4}
-title: Where we're different
-head: [Capability, Traditional KM, Tacivo, Continuity AI]
+kicker: What Makes Us Different?
+transition: {type: morph, dur: 0.8}
+title: Beyond knowledge preservation
+head: [Feature, Traditional KM, Tacivo, Continuity AI]
 rows:
-  - [Dependency mapping, Varies, Not confirmed, ✓]
-  - [Successor scenario assessment, Varies, Not confirmed, ✓]
-  - [Retrain and reassess loop, Varies, Not confirmed, ✓]
-  - [Fully local AI, Varies, Not confirmed, Proposed]
-caption: "Tacivo already covers capture and AI interviews. Ours are proposed; “not confirmed” = not publicly verified. Source: tacivo.com"
+  - [Knowledge documentation, ✓, ✓, ✓]
+  - [Adaptive AI interviews, —, ✓, ✓]
+  - [Continuous knowledge capture, Manual, ✓, ✓]
+  - [Decision reasoning extraction, Manual, ✓, ✓]
+  - [Knowledge dependency visualization, Varies, Not confirmed, ✓]
+  - [Scenario-based successor assessment, Varies, Not confirmed, ✓]
+  - [Personalized retraining and reassessment, Varies, Not confirmed, ✓]
+  - [Fully local AI deployment, Varies, Not confirmed, Proposed]
+note: Tacivo already supports continuous capture, AI interviews, connected knowledge bases and knowledge-risk assessments.
+claim: "Our differentiation: proactive knowledge risk detection, continuous decision capture, closed-loop successor assessment and local AI deployment, combined."
+caption: "Proposed Continuity AI features; unconfirmed competitor features are not necessarily absent. Source: tacivo.com / tacivo.com/docs"
 notes: |
-  10 seconds. Shared ground (documentation, interviews, continuous capture,
-  decision extraction) omitted — all three or two of three cover it.
-  Differentiation is the combination: proactive risk detection, continuous
-  decision capture, closed-loop successor assessment, local AI. Don't claim exclusivity.
+  10 seconds. Source: https://tacivo.com/ and https://tacivo.com/docs.
+  "Not confirmed" means not verified publicly; do not claim exclusivity.
 ```
 
 ## 9. Demo
 
 ```yaml
 layout: closing
-transition: {type: push, dir: u, dur: 0.6}
+transition: {type: morph, dur: 1.2}
 kicker: Live demo
 title: From human expertise to organizational intelligence
 tagline: Capture. Preserve. Transfer. Verify.
