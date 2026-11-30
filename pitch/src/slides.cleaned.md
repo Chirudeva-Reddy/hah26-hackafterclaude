@@ -25,12 +25,14 @@ layout: stats
 kicker: Problem Statement
 transition: {type: morph, dur: 1.0}
 title: Expertise leaves when people leave
+intro: Organizations lose years of practical knowledge, decision-making experience and problem-solving techniques when experienced employees resign, retire or change roles.
 stats:
-  - {value: 84%, label: Leaders worried about retiree knowledge loss}
-  - {value: 41%, label: Rarely or never capture}
-  - {value: 8%, label: Capture it consistently}
-costs: [Tacit expertise lost, Slower onboarding, Repeated mistakes, Single-person dependencies]
-source: "Source: APQC, The Great Retirement survey (2025). Global, not UAE-specific."
+  - {value: 84%, label: of surveyed senior leaders are concerned about knowledge loss from retiring employees}
+  - {value: 41%, label: of surveyed organizations rarely or never capture knowledge from departing retirees}
+  - {value: 8%, label: of surveyed organizations consistently capture knowledge from departing retirees}
+costs_label: Business consequences
+costs: [Loss of undocumented expertise, Longer employee onboarding, Repeated mistakes and operational disruptions, Heavy dependency on a few experienced people]
+source: "Source: APQC, The Great Retirement: Knowledge Loss, AI and the Workforce Shift (2025). Global survey, not UAE-specific."
 notes: |
   25 seconds. Lead with 84%, land on 8%. Then the four costs in one breath.
   https://www.apqc.org/resource-library/resource-listing/great-retirement-knowledge-loss-ai-and-workforce-shift-survey

@@ -163,22 +163,23 @@ def lay_title(s, d):
 
 def lay_stats(s, d):
     title(s, d["title"], d.get("kicker"))
+    text(s, M, 1.7, CW, 0.65, [[(d["intro"], S["small"], "text")]])
     n, g = len(d["stats"]), T["gap"]
     w = (CW - g * (n - 1)) / n
     for i, st in enumerate(d["stats"]):
-        box(s, M + i * (w + g), 1.85, w, 2.45, anchor=MSO_ANCHOR.TOP, pad=0.3, paras=[
-            [(st["value"], S["stat"], "accent", True)],
-            [(st["label"], S["body"], "muted")],
+        box(s, M + i * (w + g), 2.45, w, 2.35, anchor=MSO_ANCHOR.TOP, pad=0.3, paras=[
+            [(st["value"], S["stat"] - 12, "accent", True)],
+            [(st["label"], S["small"] - 2, "muted")],
         ])
-    n = len(d["costs"])
-    w = CW / n
+    text(s, M, 5.05, CW, 0.3, [[(d["costs_label"].upper(), S["caption"], "accent", True)]])
+    w = CW / 2  # 2 x 2 grid of consequences
     for i, c in enumerate(d["costs"]):
-        x = M + i * w
-        dot = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x), Inches(4.93), Inches(0.14), Inches(0.14))
+        x, y = M + (i % 2) * w, 5.45 + (i // 2) * 0.5
+        dot = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x), Inches(y + 0.1), Inches(0.12), Inches(0.12))
         dot.fill.solid()
         dot.fill.fore_color.rgb = C["accent"]
         dot.line.fill.background()
-        text(s, x + 0.28, 4.8, w - 0.33, 0.9, [[(c, S["body"], "text", True)]])
+        text(s, x + 0.3, y, w - 0.5, 0.4, [[(c, S["small"], "text")]])
     caption(s, d["source"])
 
 

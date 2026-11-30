@@ -27,7 +27,7 @@ Export a PDF for organizers as `Continuity_AI_Final_Pitch.pdf` before sharing th
 - **Copy:** cut word count roughly in half. Titles are short claims ("Storing knowledge isn't transferring it"). Card text is one fragment each.
 - **Chrome removed:** the `CONTINUITY AI / FUTURE OF WORK` footer and `02 / 09` page counters. Every slide keeps its original section heading as the main title, with the claim as a cyan subtitle.
 - **Type:** body text is 18–20pt (was 9–11pt), captions 14pt, titles 40pt.
-- **Slide 2:** four cost bullets are now one line under the stats.
+- **Slide 2:** kept descriptive. It has the original intro sentence, the full survey wording under each stat, and the four business consequences in a 2 × 2 grid.
 - **Slide 4:** the six-step loop is named by verb (capture → … → verify), replacing the footer chain.
 - **Slide 6:** the retrain loop is drawn as an arrow from "Gaps remain" back into step 05.
 - **Slide 7:** the container box around the architecture (cards inside a card) is gone. Six controls are now four.
