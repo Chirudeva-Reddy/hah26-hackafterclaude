@@ -311,7 +311,44 @@ def lay_closing(s, d):
         [(d["title"], S["title"] + 4, "text", True)],
         [(d["tagline"], S["lead"] + 4, "accent", True)],
     ], align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, name="!!actor-title", space=14)
-    text(s, 2, 6.85, W - 4, 0.3, [[(d["credit"], S["caption"], "caption")]], align=PP_ALIGN.CENTER)
+    if d.get("team"):
+        text(s, 2, 6.2, W - 4, 0.4, [[(d["team"], S["small"], "muted")]], align=PP_ALIGN.CENTER)
+    if d.get("credit"):
+        text(s, 2, 6.85, W - 4, 0.3, [[(d["credit"], S["caption"], "caption")]], align=PP_ALIGN.CENTER)
+
+
+def lay_ai(s, d):
+    """2 x 2 grid: what each AI part does + how it was tested, then the test evidence line."""
+    title(s, d["title"], d.get("kicker"))
+    g, h = T["gap"], 2.0
+    w = (CW - g) / 2
+    for i, c in enumerate(d["parts"]):
+        box(s, M + (i % 2) * (w + g), 1.75 + (i // 2) * (h + 0.3), w, h, anchor=MSO_ANCHOR.TOP, pad=0.3,
+            name=f"!!actor-ai{i}", paras=[
+                [(c["name"], S["body"], "text", True)],
+                [(c["does"], S["small"] - 2, "muted")],
+                [("Tested: ", S["small"] - 2, "accent", True), (c["tested"], S["small"] - 2, "accent")],
+            ])
+    text(s, M, 6.2, CW, 0.9, [
+        [(d["evidence"], S["small"], "text", True)],
+        [(d["caption"], S["caption"], "caption")],
+    ], space=4)
+
+
+def lay_impact(s, d):
+    """Two columns: who benefits / what we build next, then how we'd measure success."""
+    title(s, d["title"], d.get("kicker"))
+    g = 0.6
+    w = (CW - g) / 2
+    for j, label in enumerate((d["benefits"], d["next"])):
+        x = M + j * (w + g)
+        text(s, x, 1.75, w, 0.35, [[(label["label"].upper(), S["caption"], "accent", True)]])
+        for i, it in enumerate(label["items"]):
+            box(s, x, 2.2 + i * 0.98, w, 0.82, pad=0.25, paras=[
+                [(it["k"], S["small"], "text", True)],
+                [(it["v"], S["small"] - 2, "muted")],
+            ])
+    text(s, M, 6.25, CW, 0.6, [[(d["measure"], S["small"], "accent", True)]])
 
 
 LAYOUTS = {k[4:]: v for k, v in globals().items() if k.startswith("lay_")}
@@ -369,7 +406,10 @@ def build(slides):
         s.background.fill.solid()
         s.background.fill.fore_color.rgb = C["bg"]
         lay = d["layout"]
-        scene(s, lay if lay in ("title", "closing") else "early" if i < len(slides) / 2 else "late")
+        # content slides next to a full-art slide (demo, Q&A) park art on the "late" ghosts so it
+        # glides straight in/out; elsewhere the early/late swap happens off-screen
+        near = {slides[k]["layout"] for k in (i - 1, i + 1) if 0 <= k < len(slides)}
+        scene(s, lay if lay in ("title", "closing") else "late" if "closing" in near else "early")
         LAYOUTS[lay](s, d)
         s.notes_slide.notes_text_frame.text = d.get("notes", "").strip()
         inject_transition(s, d["transition"])

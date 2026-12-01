@@ -4,7 +4,9 @@ Single source of truth for `pitch/dist/presentation.pptx`. Each slide is one
 fenced `yaml` block; `pitch/scripts/build_pptx.py` reads only those blocks.
 Edit copy here, then run `python pitch/scripts/build_pptx.py`.
 
-Timing: ~2.5 min of slides + ~2.5 min live demo. Track: Future of Work.
+Follows the Hack After Hours pitch guide: 5 min live, then 3 min of judges' questions.
+Problem ~1 min → Demo ~2 min → AI / data ~1 min → Impact ~1 min. Track: Future of Work.
+Slides 9–12 are an appendix for the Q&A; skip them in the 5-minute run.
 
 ## 1. Title
 
@@ -18,14 +20,14 @@ tagline: Employees leave. Their knowledge shouldn't.
 notes: 5 seconds. Track — Future of Work. Open with the tagline, then move.
 ```
 
-## 2. Problem
+## 2. Problem (~40 s)
 
 ```yaml
 layout: stats
 kicker: Problem Statement
 transition: {type: morph, dur: 1.0}
 title: Expertise leaves when people leave
-intro: Organizations lose years of practical knowledge, decision-making experience and problem-solving techniques when experienced employees resign, retire or change roles.
+intro: When experienced employees resign, retire or change roles, their successors and managers lose years of practical knowledge, decision-making experience and problem-solving techniques.
 stats:
   - {value: 84%, label: of surveyed senior leaders are concerned about knowledge loss from retiring employees}
   - {value: 41%, label: of surveyed organizations rarely or never capture knowledge from departing retirees}
@@ -34,12 +36,13 @@ costs_label: Business consequences
 costs: [Loss of undocumented expertise, Longer employee onboarding, Repeated mistakes and operational disruptions, Heavy dependency on a few experienced people]
 source: "Source: APQC, The Great Retirement: Knowledge Loss, AI and the Workforce Shift (2025). Global survey, not UAE-specific."
 notes: |
-  25 seconds. Read the intro line, lead with 84%, land on 8%, then the four consequences.
+  40 seconds. Who is affected: the departing expert, the successor who inherits the work,
+  and the manager who owns the risk. Lead with 84%, land on 8%, then the consequences.
   https://www.apqc.org/resource-library/resource-listing/great-retirement-knowledge-loss-ai-and-workforce-shift-survey
   https://www.apqc.org/resource-library/resource/navigating-great-retirement-km-ai
 ```
 
-## 3. Existing tools
+## 3. Existing tools (~15 s)
 
 ```yaml
 layout: table
@@ -54,11 +57,11 @@ rows:
   - [Learning platforms, Generic. Not organization-specific.]
   - [Tacivo / AI capture tools, Strong capture. We add successor verification.]
 notes: |
-  20 seconds. Category-level limitations, not verified absence of features.
+  15 seconds. Category-level limitations, not verified absence of features.
   Tacivo: https://tacivo.com/ and https://tacivo.com/docs
 ```
 
-## 4. Solution
+## 4. Solution (~15 s)
 
 ```yaml
 layout: loop
@@ -72,14 +75,91 @@ steps:
   - {n: "04", name: Verified knowledge base, body: Human-reviewed and source-linked}
   - {n: "05", name: Knowledge transfer, body: Personalized handover plus AI assistant}
   - {n: "06", name: Scenario verification, body: Test. Retrain. Reassess.}
-footer: Privacy-first. Runs on company-controlled local AI.
+footer: Offline by default. Employees verify everything that gets shared.
 notes: |
-  25 seconds. Walk the snake: capture, discover, extract, preserve, transfer, verify.
-  Continuity AI captures, organizes, preserves and transfers knowledge — and checks
-  whether successors can apply it.
+  15 seconds. Walk the snake: capture, discover, extract, preserve, transfer, verify.
+  Then: "Let me show you." Switch to the demo.
 ```
 
-## 5. Capture (drill-down of steps 01–03)
+## 5. Live demo (~2 min)
+
+```yaml
+layout: closing
+transition: {type: morph, dur: 1.2}
+kicker: Live demo
+title: Maya hands over on-call to Leo
+tagline: Capture. Verify. Transfer. Assess.
+notes: |
+  120 seconds. Atlas API on-call handoff (fictional data).
+  1. Incident event triggers Maya's prompt; she explains why she waited for acknowledgement.
+  2. Maya verifies the redacted draft; the manager publishes it.
+  3. Leo asks the assistant and gets a cited answer.
+  4. Leo answers the scenario: context only scores 1 of 2; with acknowledgement 2 of 2.
+  Central message: we capture why experts act, transfer it, and check the successor understood.
+```
+
+## 6. AI / data component (~1 min)
+
+```yaml
+layout: ai
+kicker: AI & Data Component
+transition: {type: morph, dur: 1.0}
+title: Four AI parts, each one tested
+parts:
+  - {name: Gap detection, does: Matches responsibilities against SOPs and flags undocumented steps, tested: A new incident adds evidence and opens a change review}
+  - {name: Contextual capture, does: A work event triggers the prompt and the answer picks the follow-up, tested: Gemini follow-up is saved; offline prompt if the API fails}
+  - {name: Grounded retrieval, does: Answers only from the published handover with citations, tested: Cites the source or says evidence is insufficient}
+  - {name: Scenario scoring, does: Scores the new joiner's answer against the expert's rubric, tested: Context only scores 1 of 2; with acknowledgement 2 of 2}
+evidence: "13 automated tests pass (pytest), covering capture to reassessment end to end."
+caption: Gap flags and scores are hypotheses for human review. Offline rules and FAISS by default; Gemini Flash-Lite optional.
+notes: |
+  55 seconds. AI is the core loop, not an add-on: it decides what to ask, what is
+  missing, what to answer and whether the successor understood.
+  Tests: python -m pytest -q (13 passed) and npm run build. Rubric results are fixtures.
+  Limits: phrase variation can affect the offline score, so use it to plan practice.
+```
+
+## 7. Impact & next steps (~1 min)
+
+```yaml
+layout: impact
+kicker: Impact & Next Steps
+transition: {type: morph, dur: 0.8}
+title: Who benefits, and what we build next
+benefits:
+  label: Who benefits
+  items:
+    - {k: Departing experts, v: Hand over during everyday work}
+    - {k: New joiners, v: Practice real scenarios with feedback}
+    - {k: Managers, v: See gaps and readiness before handover}
+    - {k: Organizations, v: Keep critical know-how when people move}
+next:
+  label: What we build next
+  items:
+    - {k: Pilot integrations, v: Connect real incident and work systems}
+    - {k: Self-hosted LLM, v: Keep inference inside the company}
+    - {k: Company sign-in, v: Managed identity and secure retention}
+    - {k: Rubric validation, v: Test scoring on real reviewed answers}
+measure: "Success measures: critical gaps closed, and more rubric criteria covered after practice."
+notes: |
+  45 seconds. Feasibility: the prototype already runs the full loop on fictional data;
+  a pilot swaps simulated events for real integrations.
+```
+
+## 8. Thank you / Q&A
+
+```yaml
+layout: closing
+transition: {type: morph, dur: 1.0}
+kicker: Thank you
+title: Questions?
+tagline: Team Hack After Claude
+team: Riyan Bhargava · Sanya · Chirudeva · Frreya Mehta
+credit: Template art by Slidesgo
+notes: 5 seconds, then 3 minutes of judges' questions. Appendix slides follow.
+```
+
+## 9. Appendix — Capture (drill-down of steps 01–03)
 
 ```yaml
 layout: rows
@@ -93,12 +173,11 @@ rows:
 takeaway: Continuous, not last-minute.
 caption: Authorized work records only. No employee surveillance.
 notes: |
-  25 seconds. Captures what was decided and why, alternatives, mistakes, lessons.
-  Compares responsibilities against documentation to find undocumented procedures.
+  Appendix for Q&A. Captures what was decided and why, alternatives, mistakes, lessons.
   Authorized triggers and employee-confirmed micro-interviews — not surveillance.
 ```
 
-## 6. Transfer + verify (drill-down of steps 04–06) — primary USP
+## 10. Appendix — Transfer + verify (drill-down of steps 04–06)
 
 ```yaml
 layout: flow
@@ -113,36 +192,36 @@ fail: {name: Gaps remain, body: Retrain and reassess}
 usp: Closed-loop transfer
 usp_body: "Our edge: we test whether successors can apply it."
 notes: |
-  25 seconds. Primary USP. Assessment indicates demonstrated knowledge, not
-  guaranteed competence. If gaps remain: retrain, then reassess.
+  Appendix for Q&A. Assessment indicates demonstrated knowledge, not guaranteed
+  competence. If gaps remain: retrain, then reassess.
 ```
 
-## 7. Privacy
+## 11. Appendix — Architecture & privacy (what is built)
 
 ```yaml
 layout: privacy
 kicker: Privacy-First Architecture
 transition: {type: morph, dur: 0.8}
-title: Your knowledge stays in-house
-arch_label: Proposed · company-controlled
+title: Offline by default, verified by people
+arch_label: Built in the prototype
 arch:
-  top: {name: Authorized org data, body: Documents and interviews}
-  left: {name: Local LLM, body: Inference}
-  right: {name: Local vector DB, body: Retrieval}
-  bottom: {name: Continuity AI app, body: Employees and successors}
+  top: {name: Work events and documents, body: "Incidents, SOPs and uploads"}
+  left: {name: Gap rules, body: Evidence graph}
+  right: {name: FAISS retrieval, body: Cited answers}
+  bottom: {name: React + FastAPI app, body: SQLite and rubric scoring}
 controls:
-  - {k: Access, v: Role-based permissions}
-  - {k: Protection, v: Encryption and data redaction}
-  - {k: Oversight, v: Audit logs and human review}
-  - {k: Independence, v: No external AI APIs}
-caption: "Stack: React · FastAPI · Ollama · local LLMs · vector DB · RAG"
+  - {k: Access, v: Role-based access and approval before publishing}
+  - {k: Protection, v: Encrypted runs and redacted drafts}
+  - {k: Oversight, v: Audit logs and employee verification}
+  - {k: AI, v: Offline rules by default; Gemini optional}
+caption: "Stack: React · TypeScript · FastAPI · SQLite · NetworkX · FAISS · Gemini Flash-Lite (optional). Pilot: self-hosted LLM."
 notes: |
-  15 seconds. Proposed local-first architecture. Reduces privacy risk; does not
-  guarantee complete security, and is not a claim of current implementation.
-  Also: knowledge graphs, local embedding models.
+  Appendix for Q&A. With a Gemini or OpenAI key configured, relevant authorized text
+  goes to that provider (OpenAI with response storage disabled). Offline mode keeps
+  processing local. Self-hosted inference is a pilot item, not built yet.
 ```
 
-## 8. Differentiation (full table, as in the original deck)
+## 12. Appendix — Differentiation
 
 ```yaml
 layout: compare
@@ -161,23 +240,7 @@ rows:
   - [Fully local AI deployment, Varies, Not confirmed, Proposed]
 note: Tacivo already supports continuous capture, AI interviews, connected knowledge bases and knowledge-risk assessments.
 claim: "Our differentiation: proactive knowledge risk detection, continuous decision capture, closed-loop successor assessment and local AI deployment, combined."
-caption: "Proposed Continuity AI features; unconfirmed competitor features are not necessarily absent. Source: tacivo.com / tacivo.com/docs"
+caption: "Unconfirmed competitor features are not necessarily absent. Source: tacivo.com / tacivo.com/docs"
 notes: |
-  10 seconds. Source: https://tacivo.com/ and https://tacivo.com/docs.
-  "Not confirmed" means not verified publicly; do not claim exclusivity.
-```
-
-## 9. Demo
-
-```yaml
-layout: closing
-transition: {type: morph, dur: 1.2}
-kicker: Live demo
-title: From human expertise to organizational intelligence
-tagline: Capture. Preserve. Transfer. Verify.
-credit: Template art by Slidesgo
-notes: |
-  150 seconds. Say "Let's see it" and switch to the demo.
-  Central message: Continuity AI captures why experts know what they know,
-  transfers it, and checks the successor understood it.
+  Appendix for Q&A. "Not confirmed" means not verified publicly; do not claim exclusivity.
 ```
