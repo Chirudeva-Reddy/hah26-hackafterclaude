@@ -47,7 +47,16 @@ Use **Restart demo** in Maya’s workspace for a fresh rehearsal. **Privacy and 
 The Atlas rehearsal has two roles. Maya captures and verifies the decision, then Leo asks about the published guidance and practices a related incident.
 
 ```mermaid
-flowchart LR
+---
+config:
+  themeVariables:
+    fontSize: "19px"
+  flowchart:
+    padding: 22
+    rankSpacing: 48
+    wrappingWidth: 325
+---
+flowchart TB
     accTitle: Hosted continuityAI guided demo
     accDescr: Maya and Leo use the React app on Vercel. Guided demo requests reach FastAPI on Render, which reads and writes encrypted rehearsal state in Render PostgreSQL.
 
@@ -65,9 +74,9 @@ flowchart LR
         db[("PostgreSQL 18<br/>Encrypted rehearsal payloads")]:::database
     end
 
-    people -->|Use the demo| ui
-    ui <-->|REST · /api/journey| api
-    api <-->|Read / write<br/>via SQLAlchemy| db
+    people -->|Use the demo| web
+    web <-->|REST · /api/journey| services
+    services <-->|SQLAlchemy reads and writes| data
 
     classDef people fill:#334155,stroke:#94A3B8,stroke-width:1.5px,color:#FFFFFF
     classDef frontend fill:#1E3A8A,stroke:#93C5FD,stroke-width:1.5px,color:#FFFFFF
