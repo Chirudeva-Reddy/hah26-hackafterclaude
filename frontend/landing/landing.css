@@ -229,21 +229,6 @@
   padding: 10px 17px;
 }
 
-.atlas-preview {
-  padding: 18px;
-  background: var(--surface);
-  border-color: var(--control-border);
-}
-
-.atlas-preview-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--divider);
-}
-
 .atlas-kicker {
   display: block;
   font-family: var(--font-mono);
@@ -252,13 +237,6 @@
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--muted);
-}
-
-.atlas-preview-top strong {
-  display: block;
-  margin-top: 3px;
-  font-size: .95rem;
-  color: var(--ink);
 }
 
 .atlas-tabs {
@@ -288,82 +266,156 @@
   color: #fff;
 }
 
-.atlas-stage-card {
-  background: var(--soft);
-  border: 1px solid var(--purple-border);
-  border-radius: 12px;
-  padding: 15px;
+/* Hero stage: dotted canvas, orbit hairlines, stacked handover deck */
+.hero-stage {
   display: grid;
-  gap: 12px;
+  gap: 14px;
+  min-width: 0;
 }
 
-.atlas-stage-head {
+.hero-canvas {
+  position: relative;
+  isolation: isolate;
+  min-height: 460px;
+  border: 1px solid #e4d8ff;
+  border-radius: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(#ad95ef65 1.2px, transparent 1.6px) 0 0 / 20px 20px,
+    radial-gradient(120% 90% at 78% 18%, #f5f1ff 0%, transparent 60%),
+    linear-gradient(147deg, #f2eaff, #eae3fc 63%, #f0e9ff);
+}
+/* fade the dot field toward the edges so the deck owns the centre */
+.hero-canvas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(70% 60% at 50% 52%, transparent 40%, #f0e9ff 100%);
+  pointer-events: none;
+}
+
+.hero-orbit {
+  position: absolute;
+  top: 52%;
+  left: 52%;
+  z-index: -1;
+  width: 300px;
+  height: 186px;
+  border: 1px solid #beabefa0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-22deg);
+}
+.hero-orbit-b { width: 410px; height: 270px; border-style: dashed; border-color: #beabef70; }
+.hero-orbit-c { width: 540px; height: 350px; }
+
+.hero-deck,
+.hero-card {
+  position: absolute;
+  top: 52%;
+  left: 45%;
+  width: min(74%, 350px);
+}
+.hero-deck { height: 250px; transform: translate(-50%, -46%); }
+.hero-deck-sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid #efe8f9;
+}
+.hero-deck-sheet-back { transform: rotate(-11deg) translate(-14px, 10px); opacity: .55; }
+.hero-deck-sheet-mid { transform: rotate(-7deg) translate(-6px, 4px); opacity: .8; }
+
+.hero-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid #efe8f9;
+  border-radius: 16px;
+  box-shadow: 0 18px 45px #5d40ac29;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  animation: hero-card-in .55s var(--ease-out-quint) both;
+}
+@keyframes hero-card-in {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 14px)) rotate(-6deg); }
+  to { opacity: 1; transform: translate(-50%, -50%) rotate(-3deg); }
+}
+
+.hero-card-head {
   display: flex;
-  justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
 }
-.atlas-stage-head h2 {
-  font-size: 1.05rem;
-  color: var(--ink);
-}
-.atlas-stage-head p {
-  font-size: .8rem;
-  margin-top: 2px;
-}
-.atlas-shield {
-  color: var(--purple);
-  flex: none;
-}
-
-.atlas-summary {
-  font-size: .88rem;
-  line-height: 1.52;
+.hero-card-head > div { flex: 1; min-width: 0; }
+.hero-card-head h2 {
+  margin-top: 3px;
+  font-size: 1.02rem;
+  line-height: 1.25;
   color: var(--ink);
 }
 
-.atlas-bullets {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.hero-card-list {
   display: grid;
   gap: 7px;
+  margin: 0;
+  padding: 12px;
+  list-style: none;
+  background: var(--surface-subtle);
+  border-radius: 10px;
 }
-.atlas-bullets li {
+.hero-card-list li {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: .82rem;
+  font-size: .8rem;
+  line-height: 1.45;
   color: var(--ink-subtle);
-  background: var(--surface);
-  border: 1px solid var(--divider);
-  border-radius: 8px;
-  padding: 7px 9px;
 }
-.atlas-bullets svg {
-  color: var(--purple);
-  flex: none;
-  margin-top: 2px;
-}
+.hero-card-list svg { flex: none; margin-top: 2px; color: var(--purple); }
 
-.atlas-stage-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding-top: 10px;
-  border-top: 1px solid var(--divider);
-}
-
-.atlas-actor {
+.hero-card-foot {
   display: flex;
   align-items: center;
   gap: 9px;
+  padding-top: 10px;
+  border-top: 1px solid var(--divider);
 }
-.atlas-actor b { display: block; font-size: .84rem; color: var(--ink); }
-.atlas-actor small { display: block; font-size: .74rem; color: var(--muted); }
-.atlas-note { font-size: .74rem; font-weight: 700; color: var(--purple-ink); }
+.hero-card-foot > div { flex: 1; }
+.hero-card-foot b { display: block; font-size: .84rem; color: var(--ink); }
+.hero-card-foot small { display: block; font-size: .74rem; color: var(--muted); }
+
+.hero-chip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid #eee6f8;
+  border-radius: 12px;
+  box-shadow: 0 12px 25px #48258023;
+  line-height: 1.2;
+  opacity: .72;
+  transition: opacity .4s var(--ease-out-quint), transform .5s var(--ease-out-quint), border-color .4s;
+}
+.hero-chip b { display: block; font-size: .82rem; color: var(--ink); }
+.hero-chip small { display: block; margin-top: 3px; font-size: .7rem; color: #716481; }
+.hero-chip svg { flex: none; color: #7c57e4; }
+.hero-chip-gap { top: 4%; right: 4%; transform: rotate(4deg); }
+.hero-chip-gap svg { color: #bc6141; }
+.hero-chip-interview { bottom: 4%; right: 3%; transform: rotate(3deg); }
+.hero-chip[data-active="true"] { opacity: 1; border-color: var(--purple-border); }
+.hero-chip-gap[data-active="true"] { transform: rotate(4deg) translateY(4px); }
+.hero-chip-interview[data-active="true"] { transform: rotate(3deg) translateY(-6px); }
+
+.hero-stage-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.hero-stage-tabs .atlas-tab { min-height: 44px; text-align: left; }
 
 /* 2. ContextProblem (Desktop sticky 4/8, Tablet static 5/7, Mobile stacked) */
 .problem-grid {
@@ -981,7 +1033,12 @@
   .landing-footer > span {
     display: none;
   }
-  .atlas-preview,
+  .hero-canvas { min-height: 400px; }
+  .hero-card, .hero-deck { width: 84%; left: 48%; }
+  .hero-chip { padding: 7px 9px; }
+  .hero-chip small { display: none; }
+  .hero-chip-gap { top: 4%; right: 4%; }
+  .hero-chip-interview { bottom: 4%; right: 4%; }
   .comparison-panel,
   .engine-featured,
   .engine-support-card,
@@ -1001,6 +1058,8 @@
     transform: none !important;
     transition: none !important;
   }
+  .hero-card { animation: none; }
+  .hero-chip { transition: none; }
   .continuity-path-live {
     stroke-dashoffset: 0 !important;
   }

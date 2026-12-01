@@ -1,4 +1,4 @@
-import { ArrowUpRight, CheckCircle2, ShieldCheck } from 'lucide-react'
+import { ArrowUpRight, AudioLines, BookOpen, CheckCircle2, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Config } from '../api'
@@ -43,22 +43,69 @@ export function HeroThesis({ config, previews, revealed }: HeroThesisProps) {
           </div>
         </div>
 
-        <aside className="panel atlas-preview" aria-label="Interactive Atlas API handover preview">
-          <div className="atlas-preview-top">
-            <div>
-              <span className="atlas-kicker">Atlas API handover · Local preview</span>
-              <strong>{active.stage}</strong>
+        <div className="hero-stage">
+          {/* Restored hero visual: orbit rings + handover card deck, now driven by the stage tabs */}
+          <div className="hero-canvas" aria-label="Atlas API handover preview">
+            <span className="hero-orbit hero-orbit-a" aria-hidden="true" />
+            <span className="hero-orbit hero-orbit-b" aria-hidden="true" />
+            <span className="hero-orbit hero-orbit-c" aria-hidden="true" />
+
+            <div className="hero-deck" aria-hidden="true">
+              <span className="hero-deck-sheet hero-deck-sheet-back" />
+              <span className="hero-deck-sheet hero-deck-sheet-mid" />
             </div>
-            <Badge tone={active.badgeTone}>{active.badge}</Badge>
+
+            <article
+              key={active.key}
+              className="hero-card"
+              role="tabpanel"
+              id={`hero-panel-${active.key}`}
+              aria-labelledby={`hero-tab-${active.key}`}
+            >
+              <header className="hero-card-head">
+                <span className="feature-icon" aria-hidden="true"><BookOpen size={18} /></span>
+                <div>
+                  <span className="atlas-kicker">{active.stage}</span>
+                  <h2>{active.title}</h2>
+                </div>
+              </header>
+              <ul className="hero-card-list">
+                {active.bullets.map(bullet => (
+                  <li key={bullet}>
+                    <CheckCircle2 size={15} aria-hidden="true" />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+              <footer className="hero-card-foot">
+                <Avatar name={active.actor} />
+                <div>
+                  <b>{active.actor}</b>
+                  <small>{active.role}</small>
+                </div>
+                <Badge tone={active.badgeTone}>{active.badge}</Badge>
+              </footer>
+            </article>
+
+            <div className="hero-chip hero-chip-gap" data-active={active.key === 'gap'}>
+              <TriangleAlert size={17} aria-hidden="true" />
+              <div><b>Knowledge gap</b><small>Recovery decision criteria</small></div>
+            </div>
+            <div className="hero-chip hero-chip-interview" data-active={active.key === 'capture' || active.key === 'verified'}>
+              <AudioLines size={17} aria-hidden="true" />
+              <div><b>Interview captured</b><small>Recovery checks recorded</small></div>
+            </div>
           </div>
 
-          <div className="atlas-tabs" role="tablist" aria-label="Atlas handover stages">
+          <div className="hero-stage-tabs" role="tablist" aria-label="Atlas API handover stages">
             {previews.map(item => (
               <button
                 key={item.key}
+                id={`hero-tab-${item.key}`}
                 type="button"
                 role="tab"
                 aria-selected={item.key === active.key}
+                aria-controls={`hero-panel-${item.key}`}
                 className={`atlas-tab ${item.key === active.key ? 'active' : ''}`}
                 onClick={() => setSelectedKey(item.key)}
               >
@@ -66,39 +113,7 @@ export function HeroThesis({ config, previews, revealed }: HeroThesisProps) {
               </button>
             ))}
           </div>
-
-          <div className="atlas-stage-card" role="tabpanel" aria-label={active.title}>
-            <div className="atlas-stage-head">
-              <div>
-                <h2>{active.title}</h2>
-                <p className="muted">{active.subtitle}</p>
-              </div>
-              <ShieldCheck size={18} className="atlas-shield" aria-hidden="true" />
-            </div>
-
-            <p className="atlas-summary">{active.summary}</p>
-
-            <ul className="atlas-bullets">
-              {active.bullets.map(bullet => (
-                <li key={bullet}>
-                  <CheckCircle2 size={15} aria-hidden="true" />
-                  <span>{bullet}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="atlas-stage-foot">
-              <div className="atlas-actor">
-                <Avatar name={active.actor} />
-                <div>
-                  <b>{active.actor}</b>
-                  <small>{active.role}</small>
-                </div>
-              </div>
-              <span className="atlas-note">{active.footerNote}</span>
-            </div>
-          </div>
-        </aside>
+        </div>
       </div>
     </section>
   )
