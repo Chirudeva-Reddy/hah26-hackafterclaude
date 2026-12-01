@@ -44,39 +44,43 @@ Use **Restart demo** in Maya’s workspace for a fresh rehearsal. **Privacy and 
 
 ## System Architecture
 
+The Atlas rehearsal has two roles. Maya captures and verifies the decision, then Leo asks about the published guidance and practices a related incident.
+
 ```mermaid
 flowchart LR
-    subgraph web["Frontend (Vercel)"]
-        ui["React + Vite<br/>Guided demo and full workspace"]:::frontend
+    accTitle: Hosted continuityAI guided demo
+    accDescr: Maya and Leo use the React app on Vercel. Guided demo requests reach FastAPI on Render, which reads and writes encrypted rehearsal state in Render PostgreSQL.
+
+    people(["Maya · Employee<br/>Leo · New joiner"]):::people
+
+    subgraph web["Frontend · Vercel"]
+        ui["React + Vite<br/>Handoff and onboarding screens"]:::frontend
     end
 
-    subgraph api["Backend API (Render)"]
-        fastapi["FastAPI<br/>Capture, handover, retrieval, assessment"]:::backend
+    subgraph services["Backend API · Render"]
+        api["FastAPI · Guided demo<br/>Capture and verify guidance<br/>Retrieve answers and score practice"]:::backend
     end
 
-    subgraph storage["Database & Storage (Render)"]
-        db[("PostgreSQL 18<br/>Demo workspace records")]:::database
+    subgraph data["Database · Render"]
+        db[("PostgreSQL 18<br/>Encrypted rehearsal payloads")]:::database
     end
 
-    subgraph providers["External AI / Services"]
-        gemini["Gemini API<br/>Optional quick rehearsal"]:::external
-        openai["OpenAI Responses API<br/>Optional full workspace"]:::external
-    end
+    people -->|Use the demo| ui
+    ui <-->|REST · /api/journey| api
+    api <-->|Read / write<br/>via SQLAlchemy| db
 
-    ui <-->|HTTPS / REST| fastapi
-    fastapi <-->|SQLAlchemy reads and writes| db
-    fastapi -.->|Optional follow-up generation| gemini
-    fastapi -.->|Optional structured inference| openai
-
-    classDef frontend fill:#1D4ED8,stroke:#93C5FD,stroke-width:2px,color:#FFFFFF
-    classDef backend fill:#047857,stroke:#6EE7B7,stroke-width:2px,color:#FFFFFF
-    classDef database fill:#6D28D9,stroke:#DDD6FE,stroke-width:2px,color:#FFFFFF
-    classDef external fill:#B45309,stroke:#FDE68A,stroke-width:2px,color:#FFFFFF
+    classDef people fill:#334155,stroke:#94A3B8,stroke-width:1.5px,color:#FFFFFF
+    classDef frontend fill:#1E3A8A,stroke:#93C5FD,stroke-width:1.5px,color:#FFFFFF
+    classDef backend fill:#065F46,stroke:#6EE7B7,stroke-width:1.5px,color:#FFFFFF
+    classDef database fill:#5B21B6,stroke:#C4B5FD,stroke-width:1.5px,color:#FFFFFF
+    style web fill:#17243C,stroke:#58779D,color:#E2E8F0
+    style services fill:#122E2B,stroke:#4E8379,color:#E2E8F0
+    style data fill:#27203E,stroke:#78669E,color:#E2E8F0
 ```
 
-- React sends same-origin `/api` requests from Vercel to FastAPI on Render. The guided demo uses `/api/journey` for capture, review, retrieval, and assessment.
-- FastAPI runs the guided interview and rubric checks locally. It applies basic email and credential redaction to guided inputs and encrypts the saved guided-run payload with Fernet.
-- SQLAlchemy reads and writes the workspace state. The API returns the updated handover, cited excerpt, or assessment feedback to the browser.
+- **Capture and verify.** FastAPI redacts basic email and credential patterns from guided inputs, runs the interview with local rules, and saves Maya’s verified guidance in the Fernet-encrypted rehearsal payload.
+- **Retrieve and practice.** The same API uses local text search to answer from the published guidance, checks Leo’s response against the rubric, and saves his attempts for reassessment.
+- **Run locally.** The default demo uses SQLite. Gemini is optional in the separate quick rehearsal, and OpenAI is optional in the full workspace.
 
 ## Key Features
 
