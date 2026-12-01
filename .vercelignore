@@ -1,0 +1,7 @@
+# Backend runs on Render; Vercel only builds and serves the Vite frontend.
+backend
+tests
+requirements.txt
+pitch
+demo
+data
