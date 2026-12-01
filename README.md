@@ -9,7 +9,7 @@
     <img src="https://img.shields.io/badge/Frontend-Vercel-171717?style=for-the-badge&amp;logo=vercel&amp;logoColor=white" alt="Frontend on Vercel">
     <img src="https://img.shields.io/badge/Backend%20%26%20DB-Render-5341C2?style=for-the-badge" alt="Backend and database on Render">
   </p>
-  <p><a href="#live-deployment">Live Deployment</a> · <a href="#system-architecture">Architecture</a> · <a href="#ai-and-data-analytics">AI &amp; Data</a> · <a href="#key-features">Key Features</a> · <a href="#tech-stack">Tech Stack</a> · <a href="#local-development-setup">Local Setup</a></p>
+  <p><a href="#live-deployment">Live Deployment</a> · <a href="#high-level-deployment-architecture">High-Level Architecture</a> · <a href="#low-level-component-architecture">Low-Level Design</a> · <a href="#repository-structure">Repository Structure</a> · <a href="#ai-and-data-analytics">AI &amp; Data</a> · <a href="#key-features">Key Features</a> · <a href="#tech-stack">Tech Stack</a> · <a href="#local-development-setup">Local Setup</a></p>
 </div>
 
 ## Live Deployment
@@ -17,7 +17,7 @@
 | Layer | Service | What to open |
 | --- | --- | --- |
 | Frontend | React on Vercel | [Open the guided demo](https://continuity-ai-hackafterclaude.vercel.app/demo/login). Start as **Maya Chen**, then switch to **Leo Martins** in the same tab. |
-| Backend API | FastAPI on Render | [Check the API configuration](https://continuity-ai-hackafterclaude.vercel.app/api/config) through the public Vercel URL. The hosted app reports demo mode, offline AI, and FAISS retrieval for the full workspace. |
+| Backend API | FastAPI on Render | [Check the API configuration](https://continuity-ai-hackafterclaude.vercel.app/api/config) through the public Vercel URL. The hosted app reports demo mode, offline AI, and FAISS retrieval for the full workspace. Direct Render service URL placeholder is `https://<your-continuityai-backend>.onrender.com`. |
 | Database | PostgreSQL 18 on Render | [Render database dashboard](https://dashboard.render.com/d/dpg-dc71kjnlk1mc73c8957g-a) requires Render access. The `continuity-demo-db` instance contains the app’s demo schema. Local runs default to SQLite. |
 
 [Read the hackathon pitch deck (PDF)](pitch/Continuity_AI_Final_Pitch.pdf)
@@ -46,52 +46,126 @@ Use **Restart demo** in Maya’s workspace for a fresh rehearsal. **Privacy and 
 
 ## System Architecture
 
-The Atlas rehearsal has two roles. Maya captures and verifies the decision, then Leo asks about the published guidance and practices a related incident.
+### High-Level Deployment Architecture
+
+```mermaid
+---
+config:
+  flowchart:
+    rankSpacing: 32
+    nodeSpacing: 24
+    wrappingWidth: 195
+---
+flowchart LR
+    accTitle: Hosted continuityAI deployment
+    accDescr: React on Vercel reaches FastAPI on Render through the same-origin API. FastAPI stores records in PostgreSQL and can call Gemini or OpenAI in the optional modes.
+
+    subgraph web["Frontend (Vercel)"]
+        ui["React + Vite<br/>Demo and workspace"]:::frontend
+    end
+    subgraph api["Backend API (Render)"]
+        server["FastAPI · Uvicorn<br/>Handover API"]:::backend
+    end
+    subgraph data["Database & Persistence (Render)"]
+        db[("PostgreSQL 18<br/>Workspace records")]:::database
+    end
+    subgraph external["External AI / Third-Party APIs"]
+        providers["Gemini API<br/>OpenAI Responses API"]:::external
+    end
+
+    web <-->|HTTPS / REST| api
+    api <-->|SQLAlchemy| data
+    api -.->|Optional HTTPS| external
+
+    classDef frontend fill:#1D4ED8,stroke:#93C5FD,stroke-width:2px,color:#FFFFFF
+    classDef backend fill:#047857,stroke:#6EE7B7,stroke-width:2px,color:#FFFFFF
+    classDef database fill:#6D28D9,stroke:#DDD6FE,stroke-width:2px,color:#FFFFFF
+    classDef external fill:#B45309,stroke:#FDE68A,stroke-width:2px,color:#FFFFFF
+    style web fill:#17243C,stroke:#58779D,color:#E2E8F0
+    style api fill:#122E2B,stroke:#4E8379,color:#E2E8F0
+    style data fill:#27203E,stroke:#78669E,color:#E2E8F0
+    style external fill:#3B2718,stroke:#9A704F,color:#E2E8F0
+```
+
+- **Browser.** Maya and Leo use the React guided demo. The browser sends same-origin requests to `/api/demo/{role}` for sign-in and `/api/journey` for the rehearsal.
+- **API.** The public Vercel endpoint routes API traffic to FastAPI on Render. FastAPI validates the request and runs the guided interview rules, text search, or rubric scoring locally on the server.
+- **Persistence.** SQLAlchemy reads and writes the rehearsal state in PostgreSQL on Render. The guided payload is encrypted with Fernet. Local demo runs default to SQLite.
+
+### Low-Level Component Architecture
 
 ```mermaid
 ---
 config:
   themeVariables:
-    fontSize: "19px"
+    fontSize: "17px"
   flowchart:
-    padding: 22
-    rankSpacing: 48
-    wrappingWidth: 325
+    padding: 14
+    rankSpacing: 28
+    nodeSpacing: 22
+    wrappingWidth: 270
 ---
 flowchart TB
-    accTitle: Hosted continuityAI guided demo
-    accDescr: Maya and Leo use the React app on Vercel. Guided demo requests reach FastAPI on Render, which reads and writes encrypted rehearsal state in Render PostgreSQL.
+    accTitle: continuityAI frontend, backend, and persistence modules
+    accDescr: Three browser flows connect to the FastAPI entrypoint and two demo routers. The routers call local processing or optional model clients and persist their own records through SQLAlchemy.
 
-    people(["Maya · Employee<br/>Leo · New joiner"]):::people
+    subgraph frontendLayer["Frontend · frontend/"]
+        direction TB
+        app["main.tsx · App.tsx<br/>BrowserRouter and app routes"]:::frontend
+        guided["GuidedDemo.tsx<br/>Guided pages, tab state, demoRequest"]:::frontend
+        workspacePages["overview.tsx · sources.tsx<br/>capture.tsx · learn.tsx · PitchDemo.tsx"]:::frontend
+        uiSupport["store.ts · components.tsx<br/>Workspace context and shared UI hooks"]:::frontend
+        client["api.ts<br/>REST client and workspace bearer session"]:::frontend
 
-    subgraph web["Frontend · Vercel"]
-        ui["React + Vite<br/>Handoff and onboarding screens"]:::frontend
+        app -->|Routes /demo/*| guided
+        app -->|Workspace and quick rehearsal routes| workspacePages
+        workspacePages -->|Consumes shared UI| uiSupport
+        workspacePages -->|Calls api and download| client
     end
 
-    subgraph services["Backend API · Render"]
-        api["FastAPI · Guided demo<br/>Capture and verify guidance<br/>Retrieve answers and score practice"]:::backend
+    subgraph backendLayer["Backend · backend/"]
+        direction TB
+        entry["main.py · security.py · schemas.py<br/>FastAPI, bearer sessions, roles and validation"]:::backend
+        journey["journey.py<br/>Guided rehearsal router"]:::backend
+        pitch["pitch.py<br/>Quick rehearsal router"]:::backend
+        guidedRules["local_ai.py<br/>Follow-ups and verified-note search"]:::backend
+        workspaceLogic["collection.py · workspace.py<br/>Capture, access, graph and audit"]:::backend
+        processing["documents.py · intelligence.py<br/>Extraction, retrieval and rubric scoring"]:::backend
+        geminiAdapter["gemini.py<br/>HTTPX model client"]:::backend
+        gemini["Google Gemini API"]:::external
+        openai["OpenAI Responses API"]:::external
+
+        entry -->|Registers /api/journey| journey
+        entry -->|Workspace routes| workspaceLogic
+        entry -->|Registers /api/pitch| pitch
+        journey -->|Calls follow_up and note search| guidedRules
+        workspaceLogic -->|Parses passages and refreshes gaps| processing
+        pitch -->|Requests an opening question| geminiAdapter
+        processing -.->|Structured response if enabled| openai
+        geminiAdapter -.->|Fictional handoff if enabled| gemini
     end
 
-    subgraph data["Database · Render"]
-        db[("PostgreSQL 18<br/>Encrypted rehearsal payloads")]:::database
+    subgraph persistence["Data · SQLAlchemy"]
+        direction TB
+        orm["backend/db.py<br/>Engine, Session and ORM models"]:::database
+        records[("PostgreSQL or SQLite<br/>users, logins, transfers, documents, gaps<br/>interviews, knowledge, scenarios, attempts, audit<br/>journey_runs, pitch_runs, pitch_questions, workspace")]:::database
+        orm -->|Creates tables and reads or writes rows| records
     end
 
-    people -->|Use the demo| web
-    web <-->|REST · /api/journey| services
-    services <-->|SQLAlchemy reads and writes| data
+    frontendLayer -->|"REST · /api/journey, /api/pitch, /api/transfers"| backendLayer
+    backendLayer -->|Reads sessions and persists workspace or rehearsal state| persistence
 
-    classDef people fill:#334155,stroke:#94A3B8,stroke-width:1.5px,color:#FFFFFF
-    classDef frontend fill:#1E3A8A,stroke:#93C5FD,stroke-width:1.5px,color:#FFFFFF
-    classDef backend fill:#065F46,stroke:#6EE7B7,stroke-width:1.5px,color:#FFFFFF
-    classDef database fill:#5B21B6,stroke:#C4B5FD,stroke-width:1.5px,color:#FFFFFF
-    style web fill:#17243C,stroke:#58779D,color:#E2E8F0
-    style services fill:#122E2B,stroke:#4E8379,color:#E2E8F0
-    style data fill:#27203E,stroke:#78669E,color:#E2E8F0
+    classDef frontend fill:#1D4ED8,stroke:#93C5FD,stroke-width:2px,color:#FFFFFF
+    classDef backend fill:#047857,stroke:#6EE7B7,stroke-width:2px,color:#FFFFFF
+    classDef database fill:#6D28D9,stroke:#DDD6FE,stroke-width:2px,color:#FFFFFF
+    classDef external fill:#B45309,stroke:#FDE68A,stroke-width:2px,color:#FFFFFF
+    style frontendLayer fill:#17243C,stroke:#58779D,color:#E2E8F0
+    style backendLayer fill:#122E2B,stroke:#4E8379,color:#E2E8F0
+    style persistence fill:#27203E,stroke:#78669E,color:#E2E8F0
 ```
 
-- **Capture and verify.** FastAPI redacts basic email and credential patterns from guided inputs, runs the interview with local rules, and saves Maya’s verified guidance in the Fernet-encrypted rehearsal payload.
-- **Retrieve and practice.** The same API uses local text search to answer from the published guidance, checks Leo’s response against the rubric, and saves his attempts for reassessment.
-- **Run locally.** The default demo uses SQLite.
+`backend/main.py` initializes the schema and seeds the demo at startup. Authenticated workspace routes resolve an opaque bearer session through FastAPI dependencies and check transfer access. The guided router checks the role and rehearsal access separately. FastAPI and Pydantic validate inputs on the request path. The code registers the API and static serving without custom CORS or rate-limiting middleware.
+
+In the full workspace, a transfer links its assigned users to source documents and gaps. An interview belongs to a gap, a handover can reference that interview, and an approved scenario references published knowledge. Assessment attempts reference the scenario and the user. The guided and quick rehearsals use separate tables for their run state. Gemini can generate the quick rehearsal question, while OpenAI can supply structured output in the full workspace. Both demo routers call `intelligence.grade(..., use_model=False)` for offline scoring.
 
 ## AI and Data Analytics
 
@@ -121,21 +195,76 @@ Frontend versions are resolved in [`package-lock.json`](package-lock.json). Pyth
 | Layer | Libraries and versions |
 | --- | --- |
 | Frontend | React and React DOM 19.3.1, React Router DOM 7.18.7, Tailwind CSS 4.3.5, React Flow 12.12.1, Recharts 2.15.4, Lucide React 0.468.0 |
-| Backend | Python 3.12 for local setup, FastAPI `>=0.115,<1`, Uvicorn `>=0.34,<1`, Pydantic `>=2.9,<3`, NetworkX `>=3.4,<4`, NumPy `>=1.25,<3`, FAISS CPU `>=1.11,<2` (Windows `1.11.0.post1`), pypdf `>=6,<8`, cryptography `>=44,<51` |
+| Backend | Python 3.12 for local setup, FastAPI `>=0.115,<1`, Uvicorn `>=0.34,<1`, Pydantic `>=2.9,<3`, NetworkX `>=3.4,<4`, NumPy `>=1.25,<3`, FAISS CPU `>=1.11,<2` (Windows `1.11.0.post1`), pypdf `>=6,<8`, cryptography `>=44,<51`, OpenAI SDK `>=1.75,<3`, HTTPX `>=0.28,<1` |
 | Database | SQLite for local demo, PostgreSQL 18 on Render, SQLAlchemy `>=2.0,<2.1`, Psycopg `>=3.2,<4` |
-| Deployment & Tooling | Vercel frontend, Render API and PostgreSQL, Node.js 22 for local setup, Vite 6.4.6, TypeScript 5.9.3, Rollup WASM 4.69.0, pytest `>=8,<10` |
+| Deployment & Infrastructure | Vercel frontend, Render API and PostgreSQL, Node.js 22 for local setup, Vite 6.4.6, TypeScript 5.9.3, Rollup WASM 4.69.0, pytest `>=8,<10` |
 
 ## Repository Structure
 
 ```text
-assets/       Animated README banner
-backend/      FastAPI routes, SQLAlchemy models, retrieval and scoring
-demo/         Fictional Atlas work records
-frontend/     React views for the guided demo and full workspace
-pitch/        Final pitch PDF and slide sources
-scripts/      Frontend build verification
-tests/        Workflow integration tests
+.
+├── .env.example                           # Optional Gemini API key template
+├── .github/                               # GitHub automation
+│   └── workflows/                         # Build workflows
+│       └── build-deck.yml                 # Builds and uploads the pitch PowerPoint
+├── assets/                                # README artwork
+│   └── continuityai-banner.svg            # Animated README banner
+├── index.html                             # Browser entry document and React mount
+├── package.json                           # Frontend dependencies and npm commands
+├── package-lock.json                      # Resolved JavaScript dependencies
+├── requirements.txt                       # Python runtime and test dependencies
+├── tsconfig.json                          # TypeScript compiler configuration
+├── vite.config.ts                         # React/Tailwind plugins and local /api proxy
+├── frontend/                              # React pages, client state, and HTTP requests
+│   ├── main.tsx                           # React mount, error boundary, BrowserRouter
+│   ├── App.tsx                            # Landing, sign-in, shell, and lazy routes
+│   ├── GuidedDemo.tsx                     # Atlas rehearsal, demo client, and tab state
+│   ├── PitchDemo.tsx                      # Quick rehearsal route
+│   ├── overview.tsx                       # Dashboard, employees, and progress report
+│   ├── sources.tsx                        # Capture, evidence, gaps, and dependency map
+│   ├── capture.tsx                        # Interview and handover review
+│   ├── learn.tsx                          # Assistant, rubric editor, and assessments
+│   ├── api.ts                             # Typed REST client, session, and downloads
+│   ├── store.ts                           # Workspace provider contract and hook
+│   ├── components.tsx                     # Shared UI and async action feedback hook
+│   └── style.css                          # Application styles and typography
+├── backend/                               # FastAPI, domain logic, and persistence
+│   ├── main.py                            # FastAPI startup, workspace routes, and SPA serving
+│   ├── journey.py                         # Guided router, rehearsal access, and encryption
+│   ├── pitch.py                           # Quick rehearsal router and run state
+│   ├── security.py                        # Passwords, bearer sessions, and role dependencies
+│   ├── schemas.py                         # Pydantic request contracts
+│   ├── collection.py                      # Source ingestion and evidence-driven gap refresh
+│   ├── documents.py                       # PDF/TXT/DOCX/CSV parsing and DOCX export
+│   ├── workspace.py                       # Transfer access, dependency graph, summaries, and audit
+│   ├── local_ai.py                        # Guided question rules and text search
+│   ├── intelligence.py                    # Gap rules, FAISS/NumPy, scoring, and optional OpenAI
+│   ├── gemini.py                          # Gemini HTTP client for the quick rehearsal
+│   ├── db.py                              # Engine configuration, ORM models, and schema startup
+│   ├── seed.py                            # Fictional demo records and live manager bootstrap
+│   └── frontend_build.py                  # Validates the built frontend before FastAPI serves it
+├── demo/                                  # Fictional Atlas reports, runbook, and checklist
+├── pitch/                                 # Pitch source files and submission artifacts
+│   ├── Continuity_AI_Final_Pitch.pdf      # Hackathon deck
+│   ├── src/                               # Slide copy, theme, and art
+│   ├── scripts/build_pptx.py              # Generates the editable PowerPoint
+│   └── dist/presentation.pptx             # Built PowerPoint
+├── scripts/                               # Frontend build tooling
+│   └── verify-build.mjs                   # Checks and records the frontend build contents
+└── tests/                                 # Workflow regression suite
+    └── test_workflow.py                   # API integration and scoring tests
 ```
+
+### Frontend ↔ Backend Module Mapping
+
+| UI flow | API and backend module | SQLAlchemy records |
+| --- | --- | --- |
+| Guided capture, verified guidance, and practice · `GuidedDemo.tsx` | `POST /api/demo/{role}` in `main.py`, then `POST /api/journey` and `GET/PATCH /api/journey/{run_id}` in `journey.py` | `User`, `Login`, `JourneyRun` |
+| Quick rehearsal · `PitchDemo.tsx` | `POST /api/pitch` and `GET/PATCH /api/pitch/{run_id}` in `pitch.py` | `PitchRun`, optional `PitchQuestion` |
+| Accounts and transfer overview · `App.tsx`, `overview.tsx` | `/api/login`, `/api/accounts`, and `/api/transfers` in `main.py` | `User`, `Login`, `Transfer` |
+| Sources, graph, and gaps · `sources.tsx` | `POST /api/transfers/{tid}/documents`, `POST /api/transfers/{tid}/capture`, and `GET /api/transfers/{tid}` in `main.py`, using `collection.py` and `workspace.py` | `Document`, `Gap`, `Audit` |
+| Interviews and handover review · `capture.tsx` | `POST /api/transfers/{tid}/interviews/{iid}/turns`, `POST /api/transfers/{tid}/interviews/{iid}/capture`, and `PATCH /api/transfers/{tid}/knowledge/{kid}` in `main.py` | `Interview`, `Gap`, `Knowledge`, `Audit` |
+| Assistant and assessments · `learn.tsx` | `POST /api/transfers/{tid}/assistant`, `POST /api/transfers/{tid}/scenarios`, and `POST /api/transfers/{tid}/scenarios/{sid}/attempts` in `main.py`, using `intelligence.py` | Reads published `Knowledge`. Assessment writes use `Scenario`, `Attempt`, and `Audit`. |
 
 ## Local Development Setup
 
