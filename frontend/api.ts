@@ -42,7 +42,7 @@ async function request(path: string, method = 'GET', body?: unknown) {
       setSession()
       window.dispatchEvent(new Event('continuity-expired'))
     }
-    const message = Array.isArray(data.detail) ? data.detail.map((d: {loc: string[]; msg: string}) => `${d.loc.at(-1)} — ${d.msg}`).join(' · ') : data.detail
+    const message = Array.isArray(data.detail) ? data.detail.map((d: {loc: string[]; msg: string}) => `${d.loc.at(-1)}: ${d.msg}`).join(' · ') : data.detail
     throw new Error(message || 'The request failed. Please try again.')
   }
   return response

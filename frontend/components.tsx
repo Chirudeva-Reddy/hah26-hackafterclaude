@@ -1,10 +1,10 @@
-import { CircleAlert, CircleCheck, FileText, Layers3, LoaderCircle, Sparkles } from 'lucide-react'
+import { CircleAlert, CircleCheck, FileText, Layers3, LoaderCircle, Info } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { Risk, Role, Source } from './api'
 
-export function Eyebrow({children, dot = false, className = ''}: {children: ReactNode; dot?: boolean; className?: string}) {
-  return <span className={`eyebrow ${className}`.trim()}>{dot && <span className="eyebrow-dot" aria-hidden="true"/>}{children}</span>
+export function Eyebrow({children, className = ''}: {children: ReactNode; dot?: boolean; className?: string}) {
+  return <span className={`eyebrow ${className}`.trim()}>{children}</span>
 }
 export function Brand() {
   return <span className="brand"><span className="brand-mark"><Layers3 size={19}/></span><span>Continuity <b>AI</b></span></span>
@@ -53,7 +53,7 @@ export function DemoRoleLink({role, to, children}: {role: Role; to?: string; chi
 export const statusTones: Record<string, string> = {critical: 'red', medium: 'orange', low: 'blue', open: 'orange', captured: 'purple', resolved: 'green', published: 'green', verified: 'blue', draft: 'orange', active: 'purple', completed: 'green'}
 export function Status({value}: {value: string}) { return <Badge tone={statusTones[value]}>{pretty(value)}</Badge> }
 export function ModeNotice({demo, offline}: {demo: boolean; offline: boolean}) {
-  return <div className="mode-note"><Sparkles size={15}/>{demo ? 'Demo mode · fictional data · ' + (offline ? 'offline AI' : 'OpenAI enabled') : offline ? 'Offline AI mode · rule-based responses' : 'OpenAI enabled'}</div>
+  return <div className="mode-note"><Info size={15}/>{demo ? 'Demo mode · fictional data · ' + (offline ? 'offline AI' : 'OpenAI enabled') : offline ? 'Offline AI mode · rule-based responses' : 'OpenAI enabled'}</div>
 }
 export function useAction() {
   const [busy, setBusy] = useState(false)

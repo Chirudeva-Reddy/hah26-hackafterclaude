@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, Database, Globe, Server, Sparkles } from 'lucide-react'
+import { ArrowDown, ArrowRight, Database, Globe, Server, Cpu } from 'lucide-react'
 import { useState } from 'react'
 import { Badge, Eyebrow } from '../components'
 import type { SpecTabKey, technicalSpecData } from './atlasData'
@@ -95,7 +95,7 @@ export function TechnicalSpec({ data, revealed }: TechnicalSpecProps) {
 
           <div className="deploy-stack">
             {data.deployment.nodes.map((node, index) => {
-              const Icon = index === 0 ? Globe : index === 1 ? Server : index === 2 ? Database : Sparkles
+              const Icon = index === 0 ? Globe : index === 1 ? Server : index === 2 ? Database : Cpu
               return (
                 <div key={node.layer} className="deploy-step">
                   <article className="deploy-node">

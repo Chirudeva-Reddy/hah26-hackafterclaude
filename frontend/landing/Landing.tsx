@@ -15,6 +15,7 @@ import { HeroThesis } from './HeroThesis'
 import { TechnicalSpec } from './TechnicalSpec'
 import { WorkflowTimeline } from './WorkflowTimeline'
 import { useContinuityProgress } from './useContinuityProgress'
+import { useSmoothScroll } from './useSmoothScroll'
 import './landing.css'
 
 const sectionIds = ['thesis', 'problem', 'engine', 'workflow', 'spec'] as const
@@ -28,6 +29,7 @@ export function Landing({ config }: { config: Config | null }) {
     pathRef,
     sectionIds,
   )
+  useSmoothScroll(!reducedMotion)
 
   return (
     <div

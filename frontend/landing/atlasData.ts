@@ -46,7 +46,7 @@ export const heroPreviewStates: HeroPreviewState[] = [
     subtitle: 'Flagged from INC-184, INC-207 & INC-231',
     actor: 'Continuity engine',
     role: 'Gap analysis',
-    summary: 'Runbooks state the checks, and tickets show Maya recovered service — but the escalation trigger and hold rule were left blank.',
+    summary: 'Runbooks state the checks, and tickets show Maya recovered service, but the escalation trigger and hold rule were left blank.',
     bullets: [
       'INC-184: Connection pool timeout · diagnostic decision omitted',
       'INC-207: Intermittent 503s · escalation trigger left blank',
