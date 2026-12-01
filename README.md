@@ -1,21 +1,141 @@
-# Continuity AI
+<div align="center">
+  <img src="./assets/continuityai-banner.svg" alt="continuityAI — Capture on-call decisions and practice the handoff." width="100%">
+  <p>continuityAI turns the reasoning behind an on-call decision into a handover the employee can verify. The new joiner can ask questions about the published guidance, practice a related incident, and see which criteria their response covers.</p>
+  <p><strong>Hack After Hours 2026 · Future of Work / Productivity · Team Hack After Claude</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/React-19-087EA4?style=for-the-badge&amp;logo=react&amp;logoColor=white" alt="React 19">
+    <img src="https://img.shields.io/badge/FastAPI-Python-047857?style=for-the-badge&amp;logo=fastapi&amp;logoColor=white" alt="FastAPI">
+    <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?style=for-the-badge&amp;logo=postgresql&amp;logoColor=white" alt="PostgreSQL 18">
+    <img src="https://img.shields.io/badge/Frontend-Vercel-171717?style=for-the-badge&amp;logo=vercel&amp;logoColor=white" alt="Frontend on Vercel">
+    <img src="https://img.shields.io/badge/Backend%20%26%20DB-Render-5341C2?style=for-the-badge" alt="Backend and database on Render">
+  </p>
+  <p><a href="#live-deployment">Live Deployment</a> · <a href="#system-architecture">Architecture</a> · <a href="#key-features">Key Features</a> · <a href="#tech-stack">Tech Stack</a> · <a href="#local-development-setup">Local Setup</a></p>
+</div>
 
-**Hack After Hours 2026 · Future of Work / Productivity · Team Hack After Claude**
+## Live Deployment
 
-*Employees leave. Their knowledge shouldn't.*
+| Layer | Service | What to open |
+| --- | --- | --- |
+| Frontend | React on Vercel | [Open the guided demo](https://continuity-ai-hackafterclaude.vercel.app/demo/login). Start as **Maya Chen**, then switch to **Leo Martins** in the same tab. |
+| Backend API | FastAPI on Render | [Check the API configuration](https://continuity-ai-hackafterclaude.vercel.app/api/config) through the public Vercel URL. The hosted app reports demo mode, offline AI, and FAISS retrieval for the full workspace. |
+| Database | PostgreSQL 18 on Render | [Render database dashboard](https://dashboard.render.com/d/dpg-dc71kjnlk1mc73c8957g-a) requires Render access. The `continuity-demo-db` instance contains the app’s demo schema. Local runs default to SQLite. |
 
-## Problem and solution
+[Read the hackathon pitch deck (PDF)](pitch/Continuity_AI_Final_Pitch.pdf)
 
-Runbooks can describe a task while leaving out the judgment behind it. When an engineer changes roles, the next person may inherit a checklist without knowing when to wait, escalate, or confirm that someone owns the work. Continuity AI captures those decisions during everyday work, lets the employee verify what gets shared, and gives the new joiner a scenario to practice with feedback.
+## Problem and Solution
 
-The prototype follows an Atlas API on-call handoff. Maya explains why she waited for acknowledgement before closing the handoff. Leo uses that explanation in a similar scenario. Checking the response against explicit criteria makes the transfer observable. Teams can use missed criteria to plan supervised practice and reassess later.
+A runbook can describe how to hand off an incident and still leave the next engineer guessing when to wait, escalate, or confirm ownership. In the fictional Atlas API handoff, Maya explains why she waited for acknowledgement before closing the handoff. She reviews the resulting guidance before sharing it. Leo can then test his understanding in a similar incident and use the rubric feedback to prepare for supervised practice.
 
-## Run the prototype
+<details>
+<summary>Walk through the Atlas API handoff</summary>
 
-Use **Node.js 22**, **Python 3.12**, and a terminal in the repository root. Install dependencies and build once. Starting the API creates and seeds the fictional workspace. The guided demo offers separate one-click accounts for Maya Chen and Leo Martins and requires no API key.
+| Step | What to show |
+| --- | --- |
+| **Capture** | Sign in as Maya, select **Add handoff context**, then **Wait for acknowledgement**. Open the recorded shift update to see examples of redaction. |
+| **Discover** | Open **Review captured decision** from the notification. Inspect the dependency map, the gap hypothesis, and its supporting evidence. |
+| **Extract** | Select **Answer follow-up**. Use **Use sample answer** and **Record response** for both turns. The second question uses the selected decision and the first answer. |
+| **Preserve** | Expand **See extracted reasoning and sources**, review the editable draft and rubric, tick the verification checkbox, and select **Verify and publish**. |
+| **Transfer** | Select **Back to sign-in**, then **New joiner**, then **Sign in as Leo Martins**. Select **Ask assistant** to see the published guidance and its citation. |
+| **Verify and train** | Select **Open scenario** and **Check understanding**. The built-in sample covers one of two criteria. Open **Review targeted practice**, select **Use revised sample**, and choose **Reassess** to see both criteria covered in the revised sample. |
 
-<details open>
-<summary>Windows PowerShell</summary>
+Use **Restart demo** in Maya’s workspace for a fresh rehearsal. **Privacy and audit trail** shows the recorded events available to each role.
+
+</details>
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    subgraph web["Frontend (Vercel)"]
+        ui["React + Vite<br/>Guided demo and full workspace"]:::frontend
+    end
+
+    subgraph api["Backend API (Render)"]
+        fastapi["FastAPI<br/>Capture, handover, retrieval, assessment"]:::backend
+    end
+
+    subgraph storage["Database & Storage (Render)"]
+        db[("PostgreSQL 18<br/>Demo workspace records")]:::database
+    end
+
+    subgraph providers["External AI / Services"]
+        gemini["Gemini API<br/>Optional quick rehearsal"]:::external
+        openai["OpenAI Responses API<br/>Optional full workspace"]:::external
+    end
+
+    ui <-->|HTTPS / REST| fastapi
+    fastapi <-->|SQLAlchemy reads and writes| db
+    fastapi -.->|Optional follow-up generation| gemini
+    fastapi -.->|Optional structured inference| openai
+
+    classDef frontend fill:#1D4ED8,stroke:#93C5FD,stroke-width:2px,color:#FFFFFF
+    classDef backend fill:#047857,stroke:#6EE7B7,stroke-width:2px,color:#FFFFFF
+    classDef database fill:#6D28D9,stroke:#DDD6FE,stroke-width:2px,color:#FFFFFF
+    classDef external fill:#B45309,stroke:#FDE68A,stroke-width:2px,color:#FFFFFF
+```
+
+- React sends same-origin `/api` requests from Vercel to FastAPI on Render. The guided demo uses `/api/journey` for capture, review, retrieval, and assessment.
+- FastAPI runs the guided interview and rubric checks locally. It applies basic email and credential redaction to guided inputs and encrypts the saved guided-run payload with Fernet.
+- SQLAlchemy reads and writes the workspace state. The API returns the updated handover, cited excerpt, or assessment feedback to the browser.
+
+## Key Features
+
+- **Capture decisions with evidence.** The guided demo prompts Maya after a simulated handoff decision. The full workspace accepts work updates and PDF, TXT, DOCX, and CSV uploads, and uses source excerpts to refresh gap hypotheses and the dependency graph.
+- **Turn an interview into a reviewed handover.** A contextual follow-up asks the employee to explain a decision. The employee edits and publishes the guided draft. In the full workspace, the employee verifies the draft and a manager publishes it.
+- **Retrieve published guidance with citations.** The guided assistant uses local text search. The full workspace uses FAISS over hashed text vectors, with NumPy similarity search when FAISS is unavailable.
+- **Practice and reassess.** The new joiner submits a free-text response, sees criterion-level feedback, and can try again. Offline scores estimate rubric coverage from configured text signals, so phrasing can affect the result.
+- **Manage a transfer.** The full workspace supports role-based access, assigned transfers, activity history, DOCX handover export, and a management report.
+
+The guided workflow runs without an API key. Gemini can generate the opening question in the separate quick rehearsal. The full workspace optionally uses OpenAI structured responses for tasks such as interviews and rubric evaluation. The people, incidents, and [sample work records](demo/) are fictional.
+
+## Tech Stack
+
+Frontend versions are resolved in [`package-lock.json`](package-lock.json). Python ranges come from [`requirements.txt`](requirements.txt).
+
+| Layer | Libraries and versions |
+| --- | --- |
+| Frontend | React and React DOM 19.3.1, React Router DOM 7.18.7, Tailwind CSS 4.3.5, React Flow 12.12.1, Recharts 2.15.4, Lucide React 0.468.0 |
+| Backend | Python 3.12 for local setup, FastAPI `>=0.115,<1`, Uvicorn `>=0.34,<1`, Pydantic `>=2.9,<3`, NetworkX `>=3.4,<4`, NumPy `>=1.25,<3`, FAISS CPU `>=1.11,<2` (Windows `1.11.0.post1`), pypdf `>=6,<8`, cryptography `>=44,<51` |
+| Database | SQLite for local demo, PostgreSQL 18 on Render, SQLAlchemy `>=2.0,<2.1`, Psycopg `>=3.2,<4` |
+| Deployment & Tooling | Vercel frontend, Render API and PostgreSQL, Node.js 22 for local setup, Vite 6.4.6, TypeScript 5.9.3, Rollup WASM 4.69.0, pytest `>=8,<10` |
+
+## Repository Structure
+
+```text
+assets/       Animated README banner
+backend/      FastAPI routes, SQLAlchemy models, retrieval and scoring
+demo/         Fictional Atlas work records
+frontend/     React views for the guided demo and full workspace
+pitch/        Final pitch PDF and slide sources
+scripts/      Frontend build verification
+tests/        Workflow integration tests
+```
+
+## Local Development Setup
+
+Install **Node.js 22** with npm, **Python 3.12**, and Git. Clone the repository.
+
+```bash
+git clone https://github.com/RiyanBhargava/hah26-hackafterclaude.git
+cd hah26-hackafterclaude
+```
+
+1. Create a Python virtual environment and install the backend dependencies.
+2. Install the locked frontend dependencies and build the UI.
+3. Start FastAPI. It creates and seeds the local demo database and serves the built React app.
+
+**macOS or Linux**
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+npm ci
+npm run build
+.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+<details>
+<summary>Windows PowerShell commands</summary>
 
 ```powershell
 py -3.12 -m venv .venv
@@ -27,98 +147,39 @@ npm.cmd run build
 
 </details>
 
+Open [the local guided demo](http://127.0.0.1:8000/demo), choose **Current employee**, and sign in as Maya. The default setup needs no `.env` file. For frontend hot reload, leave FastAPI running, start `npm run dev` in another terminal, and open [the Vite dev server](http://127.0.0.1:5173/demo). Vite proxies `/api` to port 8000.
+
 <details>
-<summary>macOS or Linux</summary>
+<summary>Environment variables, API routes, and checks</summary>
+
+Copy [`.env.example`](.env.example) to `.env` only when adding settings. The example lists `GEMINI_API_KEY`. The other keys below are read by the backend.
+
+| Variable | When to set it |
+| --- | --- |
+| `GEMINI_API_KEY` | Enable Gemini for the [local quick rehearsal](http://127.0.0.1:8000/demo/quick). |
+| `GEMINI_MODEL` | Override the quick rehearsal’s default `gemini-3.1-flash-lite`. |
+| `CONTINUITY_MODE` | Defaults to `demo`. Set to `live` for an unseeded workspace. |
+| `DEMO_DATABASE_URL` | Override the demo database, which defaults to `data/demo.db` on SQLite. |
+| `DATABASE_URL` | Required in live mode. Use a separate SQLite database or a PostgreSQL URL with the `postgresql+psycopg` driver. |
+| `CONTINUITY_JOURNEY_ENCRYPTION_KEY` | Set a Fernet key for saved guided runs. The local default is generated in `data/journey.key`. |
+| `OPENAI_API_KEY` | Enable optional OpenAI features in live mode. Demo mode also requires `CONTINUITY_DEMO_OPENAI=true`. |
+| `OPENAI_MODEL` | Override the full workspace’s default `gpt-4.1-mini`. |
+| `CONTINUITY_DEMO_OPENAI` | Set to `true` to allow the full workspace demo to use a configured OpenAI key. |
+
+For live-mode manager setup, run the following with the virtual environment’s Python. The command prompts for a password.
 
 ```bash
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-npm ci
-npm run build
-.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+python -m backend.seed --manager-email manager@example.com --manager-name "Workspace Manager"
 ```
+
+Open [interactive API docs](http://127.0.0.1:8000/docs) for request schemas. `/api/config` reports mode and retrieval, `/api/journey` drives the guided demo, `/api/pitch` drives the quick rehearsal, and `/api/transfers` serves the full workspace.
+
+Run `npm run build` to type-check and verify the frontend bundle. Run `.venv/bin/python -m pytest -q` (PowerShell `.\.venv\Scripts\python.exe -m pytest -q`) for the workflow suite. The suite uses temporary SQLite databases and exercises the guided handoff, permissions, uploads, and concurrent edits.
 
 </details>
 
-Open [the guided demo](http://127.0.0.1:8000/demo), choose **Current employee**, and click **Sign in as Maya Chen**. Keep the terminal open while presenting.
-
-The build command checks and records checksums for the frontend assets. If the app reports a build problem after an interrupted build or shutdown, rerun `npm run build` and restart the API.
-
-| Pitch stage | Click and show |
-| --- | --- |
-| **Capture** | As Maya, select **Add handoff context**, then **Wait for acknowledgement**. Point to the automatic notification asking why. Open the captured shift update to show redaction. |
-| **Discover** | Select **Review captured decision** in the notification. Point to the dependency map and the decision-criteria hypothesis. Expand **Supporting evidence** to show the work event behind it. |
-| **Extract** | Select **Answer follow-up**. Use **Use sample answer → Record response** for both turns. Point out how the second question builds on the first answer and asks about an exception. |
-| **Preserve** | Expand **See extracted reasoning and sources**. Review the editable draft and rubric, tick the verification checkbox, then select **Verify and publish**. |
-| **Transfer** | Select **Back to sign-in → New joiner → Sign in as Leo Martins**, all in the same tab. Select **Ask assistant** and show the published handover and its citation. |
-| **Verify and train** | Select **Open scenario → Check understanding**. Show the initial 50% coverage and **Review targeted practice**. Select **Use revised sample → Reassess** to show 100% coverage and the supervised-practice next step. |
-
-Use **Restart demo** in Maya’s workspace for a fresh rehearsal. The browser tab remembers which Atlas rehearsal Leo should open after signing in. Maya publishes through her own account, and Leo’s account reads the published guidance and records his assessment. **Privacy and audit trail** shows the recorded events available to each role. The guided workflow applies basic email and credential redaction and encrypts its saved payload with a local Fernet key. The existing **Full workspace** also offers file upload, DOCX export, and management reporting.
-
-### Guided demo and Gemini rehearsal
-
-The guided demo runs on the FastAPI server. It uses local rules to ask a contextual follow-up and local text search to retrieve the verified handover. Both steps run offline without a model server or GPU inference.
-
-The original [short Gemini rehearsal](http://127.0.0.1:8000/demo/quick) remains available at its own route. To enable Gemini there, create a local `.env` from [`.env.example`](.env.example), set `GEMINI_API_KEY`, and restart the API. That route sends the fictional handoff event to Gemini, and uses a labeled offline prompt if the provider is unavailable. [Gemini structured outputs](https://ai.google.dev/gemini-api/docs/structured-output)
-
-## Architecture
-
-```text
-      React + TypeScript
-               |
-         FastAPI routes
-               |
-Work events and documents -> evidence and gap rules -> reviewed handover
-               |                                       |
-        NetworkX graph                        FAISS retrieval
-                                                       |
-                                          Scenario and rubric score
-
-SQLite stores the fictional workspace, source records, handovers, and attempts.
-```
-
-- [`frontend/`](frontend/) contains the guided demo and the role-based workspace.
-- [`backend/journey.py`](backend/journey.py) and [`backend/local_ai.py`](backend/local_ai.py) connect the guided work event, evidence, interview, encryption, published retrieval, and reassessment.
-- [`backend/pitch.py`](backend/pitch.py) handles the demo’s simulated work event, verified explanation, and assessment state. [`backend/gemini.py`](backend/gemini.py) generates the optional live follow-up.
-- [`backend/collection.py`](backend/collection.py), [`backend/documents.py`](backend/documents.py), and [`backend/workspace.py`](backend/workspace.py) handle source ingestion, gap refresh, dependency mapping, and reporting.
-- [`backend/intelligence.py`](backend/intelligence.py) contains the gap rules, interview follow-ups, retrieval, and rubric evaluator. An optional OpenAI adapter uses typed outputs for capabilities such as interview questions and rubric evaluation.
-
-## AI and data analytics
-
-| Component | What it does | Why this approach |
-| --- | --- | --- |
-| **Evidence and gap detection** | Matches responsibility terms in source excerpts and checks whether SOPs document the relevant steps, decisions, or exceptions. A new source reruns analysis and can add evidence or flag a reported change. | Reviewers can inspect the exact excerpt, business impact, and reason behind each hypothesis. |
-| **Contextual capture** | The incident action triggers the initial prompt. The guided demo uses the decision and the employee’s answer to select a follow-up. Gemini powers the separate quick rehearsal when a key is configured. | A short prompt tied to a specific decision gives the employee a concrete detail to explain. |
-| **Source-grounded retrieval** | The guided assistant matches question terms against the published handover. It returns a cited excerpt or says when it finds insufficient evidence. The full workspace uses FAISS for retrieval. | Published sections and their provenance constrain the answer set. Local retrieval keeps the demo usable without an external AI service. |
-| **Scenario scoring** | The offline evaluator scores a free-text response against signals in an approved rubric. For the Atlas handoff, the two criteria cover incident context and acknowledgement of ownership. | A small, inspectable rubric gives the new joiner actionable feedback and makes the sample repeatable for judges. |
-
-### How we tested it
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-npm.cmd run build
-```
-
-On macOS or Linux use `.venv/bin/python` and `npm`. The tests create temporary SQLite databases.
-
-| Test case | Expected result |
-| --- | --- |
-| Simulated handoff and employee verification | The prompt appears after the event, and the employee’s exact shared text is saved for the new joiner. |
-| Guided capture-to-reassessment workflow | The gap links to its source event, the employee verifies the redacted draft, the new joiner gets a cited answer, and both assessment scores are retained in the encrypted run. |
-| Sample answer with context alone, then context and acknowledgement | The rubric gives **1 of 2**, then **2 of 2**. These are fixture results. |
-| New incident followed by an employee update | The incident joins the graph, the gap gains evidence, and a change review opens while published guidance stays available. |
-| Draft, verified, and published knowledge | The departing employee verifies the draft, the manager publishes it, and the assigned successor can retrieve the published material with citations. |
-| Source files, permissions, and concurrent changes | PDF, TXT, DOCX and CSV paths are exercised. Unauthorized or stale writes are rejected and exports preserve the reviewed content. |
-| Gemini follow-up | A successful call persists the generated question. The demo retries a temporary provider failure and uses the offline prompt if the provider stays unavailable. A live rehearsal verified a response from Gemini Flash-Lite. |
-| Optional OpenAI integration | A mocked API verifies the structured response schema and disabled response storage. |
-
-The offline score estimates rubric coverage from matching signals. Phrase variation can affect the score, so use the feedback to plan supervised practice. Gap detection likewise produces hypotheses for human review. The optional OpenAI API and a running PostgreSQL server require separate deployment validation.
-
-## Data, models, libraries, and credits
-
-**Data.** Northstar Labs, Atlas API, the people, and the incidents are fictional. The team-authored [sample work records](demo/), seed and rehearsal scenario ship with the repository. The prototype uses no external dataset.
-
-**Models and APIs.** The guided demo uses local rules and text search. A configured Gemini Developer API key enables Gemini Flash-Lite for the separate quick rehearsal. The optional OpenAI Responses API uses `gpt-4.1-mini` by default in the full workspace, configurable via `OPENAI_MODEL`. Model access is governed by the provider’s service terms. The OpenAI Python SDK is Apache-2.0. [Gemini API](https://ai.google.dev/api/generate-content) · [OpenAI SDK](https://github.com/openai/openai-python)
+<details>
+<summary>Data, libraries, and credits</summary>
 
 | Libraries and assets | License and attribution |
 | --- | --- |
@@ -136,33 +197,6 @@ The offline score estimates rubric coverage from matching signals. Phrase variat
 
 See [`package-lock.json`](package-lock.json) and [`requirements.txt`](requirements.txt) for dependency details and consult upstream notices for bundled components.
 
-## Scope and next steps
-
-The full workspace applies role-based access, transfer-level isolation, approval before publication, and audit logging. The fictional workspace uses a separate database. The default demo uses local inference rules. Keep API keys in environment variables and put real organizational data only in an authorized live workspace.
-
-A production pilot would validate incident-system integrations, self-hosted LLM inference, organization-managed identity, secure retention, and rubric performance on reviewed real responses. Success measures would include how often critical knowledge gaps are addressed and whether new joiners cover more rubric criteria after practice. The prototype uses simulated events and gives teams a manual or authenticated API intake path.
-
-<details>
-<summary>Development and optional live configuration</summary>
-
-Run the API on port 8000, then use `npm run dev` in a second terminal and open [Vite](http://127.0.0.1:5173). Interactive API docs are at [FastAPI docs](http://127.0.0.1:8000/docs).
-
-Copy [`.env.example`](.env.example) to `.env` to configure the backend. The default demo stores records in `data/demo.db`. Set `DEMO_DATABASE_URL` to a separate SQLite path for a clean workspace rehearsal.
-
-For live mode, set `CONTINUITY_MODE=live` and a separate `DATABASE_URL`. Use `sqlite:///data/live.db` or a provisioned PostgreSQL database with the `postgresql+psycopg` driver. Create the initial manager with the virtual environment’s Python.
-
-```text
-python -m backend.seed --manager-email manager@example.com --manager-name "Workspace Manager"
-```
-
-Setting `OPENAI_API_KEY` in live mode enables the optional provider. In demo mode it also requires setting `CONTINUITY_DEMO_OPENAI=true`. With the provider enabled, relevant authorized text is sent to OpenAI with response storage disabled. Use offline mode when you want to keep processing local.
-
-If Windows application control blocks SQLAlchemy’s optional native extension, install the pure-Python build in the virtual environment and rerun the server.
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install --force-reinstall --no-binary SQLAlchemy "SQLAlchemy>=2.0,<2.1"
-```
-
 </details>
 
 ## Team
@@ -173,7 +207,3 @@ If Windows application control blocks SQLAlchemy’s optional native extension, 
 | Sanya | Product research and problem framing |
 | Chirudeva | Workflow design and demo testing |
 | Frreya Mehta | Pitch development and visual communication |
-
-## Pitch
-
-The final team-authored deck goes in [`pitch/`](pitch/) as a PDF.

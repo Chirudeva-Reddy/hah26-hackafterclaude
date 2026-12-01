@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-labelledby="title description">
+  <title id="title">continuityAI</title>
+  <desc id="description">Capture on-call decisions and practice the handoff. Three connected nodes glow along flowing paths.</desc>
+  <defs>
+    <linearGradient id="canvas" x2="1" y2="1">
+      <stop stop-color="#0F172A"/>
+      <stop offset="1" stop-color="#131C32"/>
+    </linearGradient>
+    <linearGradient id="signal" gradientUnits="userSpaceOnUse" x1="648" x2="1150">
+      <stop stop-color="#38BDF8"/>
+      <stop offset=".48" stop-color="#10B981"/>
+      <stop offset="1" stop-color="#818CF8"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#94A3B8" opacity=".21"/>
+    </pattern>
+    <linearGradient id="gridFade">
+      <stop stop-color="#000"/>
+      <stop offset=".55" stop-color="#FFF"/>
+    </linearGradient>
+    <mask id="gridMask">
+      <rect x="598" y="24" width="568" height="212" fill="url(#gridFade)"/>
+    </mask>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+  <style>
+    .signal { stroke-dasharray: 18 102; animation: flow 6s linear infinite; }
+    .halo { animation: pulse 3.6s ease-in-out infinite; }
+    .middle { animation-delay: -.9s; }
+    .last { animation-delay: -1.8s; }
+    @keyframes flow {
+      to { stroke-dashoffset: -120; }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: .46; }
+      50% { opacity: .92; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .signal, .halo { animation: none; }
+    }
+  </style>
+
+  <rect x="1" y="1" width="1198" height="258" rx="24" fill="url(#canvas)" stroke="#1E293B" stroke-width="2"/>
+  <rect x="598" y="24" width="568" height="212" fill="url(#grid)" mask="url(#gridMask)"/>
+
+  <g font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <path d="M60 61h44" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+    <text x="58" y="142" fill="#F8FAFC" font-size="78" font-weight="750" letter-spacing="-4">continuity<tspan fill="#7DD3FC">AI</tspan></text>
+    <text x="62" y="185" fill="#CBD5E1" font-size="23">Capture on-call decisions and practice the handoff.</text>
+  </g>
+
+  <g fill="none" stroke="url(#signal)" stroke-linecap="round">
+    <path d="M644 159C713 159 735 63 799 63S883 125 920 125S981 62 1035 62S1102 101 1154 101" opacity=".25" stroke-width="1.5"/>
+    <path d="M644 192C716 192 743 145 792 145S877 183 920 183S991 142 1045 142S1110 170 1154 170" opacity=".29" stroke-width="1.5"/>
+    <path d="M644 164C700 164 722 106 762 106S856 166 906 166S980 98 1051 98S1110 132 1154 132" opacity=".65" stroke-width="2.25"/>
+    <path class="signal" d="M644 164C700 164 722 106 762 106S856 166 906 166S980 98 1051 98S1110 132 1154 132" stroke-width="3.5"/>
+  </g>
+
+  <g fill="none" stroke-width="1.5">
+    <circle cx="762" cy="106" r="13" stroke="#38BDF8" opacity=".45"/>
+    <circle cx="906" cy="166" r="13" stroke="#10B981" opacity=".45"/>
+    <circle cx="1051" cy="98" r="13" stroke="#818CF8" opacity=".45"/>
+  </g>
+  <g filter="url(#glow)">
+    <circle class="halo" cx="762" cy="106" r="9" fill="#38BDF8" opacity=".65"/>
+    <circle class="halo middle" cx="906" cy="166" r="9" fill="#10B981" opacity=".65"/>
+    <circle class="halo last" cx="1051" cy="98" r="9" fill="#818CF8" opacity=".65"/>
+  </g>
+  <circle cx="762" cy="106" r="5.5" fill="#7DD3FC"/>
+  <circle cx="906" cy="166" r="5.5" fill="#6EE7B7"/>
+  <circle cx="1051" cy="98" r="5.5" fill="#A5B4FC"/>
+</svg>
