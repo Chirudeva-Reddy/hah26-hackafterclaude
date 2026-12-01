@@ -9,7 +9,7 @@
     <img src="https://img.shields.io/badge/Frontend-Vercel-171717?style=for-the-badge&amp;logo=vercel&amp;logoColor=white" alt="Frontend on Vercel">
     <img src="https://img.shields.io/badge/Backend%20%26%20DB-Render-5341C2?style=for-the-badge" alt="Backend and database on Render">
   </p>
-  <p><a href="#live-deployment">Live Deployment</a> · <a href="#system-architecture">Architecture</a> · <a href="#key-features">Key Features</a> · <a href="#tech-stack">Tech Stack</a> · <a href="#local-development-setup">Local Setup</a></p>
+  <p><a href="#live-deployment">Live Deployment</a> · <a href="#system-architecture">Architecture</a> · <a href="#ai-and-data-analytics">AI &amp; Data</a> · <a href="#key-features">Key Features</a> · <a href="#tech-stack">Tech Stack</a> · <a href="#local-development-setup">Local Setup</a></p>
 </div>
 
 ## Live Deployment
@@ -23,6 +23,8 @@
 [Read the hackathon pitch deck (PDF)](pitch/Continuity_AI_Final_Pitch.pdf)
 
 ## Problem and Solution
+
+**Track.** Future of Work / Productivity. The prototype helps on-call teams transfer operational judgment and check whether a new joiner can apply it.
 
 A runbook can describe how to hand off an incident and still leave the next engineer guessing when to wait, escalate, or confirm ownership. In the fictional Atlas API handoff, Maya explains why she waited for acknowledgement before closing the handoff. She reviews the resulting guidance before sharing it. Leo can then test his understanding in a similar incident and use the rubric feedback to prepare for supervised practice.
 
@@ -89,7 +91,20 @@ flowchart TB
 
 - **Capture and verify.** FastAPI redacts basic email and credential patterns from guided inputs, runs the interview with local rules, and saves Maya’s verified guidance in the Fernet-encrypted rehearsal payload.
 - **Retrieve and practice.** The same API uses local text search to answer from the published guidance, checks Leo’s response against the rubric, and saves his attempts for reassessment.
-- **Run locally.** The default demo uses SQLite. Gemini is optional in the separate quick rehearsal, and OpenAI is optional in the full workspace.
+- **Run locally.** The default demo uses SQLite.
+
+## AI and Data Analytics
+
+The guided demo uses the Atlas runbook, shift update, and recorded decision to identify what Maya needs to explain. Her verified answer then becomes the source Leo can retrieve. His scenario score identifies which parts of the handoff he should practice next. The guided flow runs locally on the server without a model API key.
+
+| Component | What it does and why | How we tested it |
+| --- | --- | --- |
+| Evidence and gap detection | Compares the work event and matching runbook passages against rules for procedures, decisions, and exceptions. Each hypothesis links to an excerpt so Maya can see what prompted the question. | The Atlas fixture produces a decision gap and dependency-map node. In the full workspace, ingesting a follow-up adds source evidence and opens a change review. |
+| Contextual interview | The selected handoff action supplies the opening question. Local rules use Maya’s first answer to pick the next question, which can ask what to do if ownership is never acknowledged. Maya reviews the draft before sharing it. | Tests exercise both handoff decisions and assert that the second question changes with the decision and answer. The integration test publishes the employee-reviewed draft. |
+| Source-grounded retrieval | Matches Leo’s question against the published note and returns a cited excerpt when terms overlap. An unrelated question gets an insufficient-evidence response, leaving the published guidance as the basis for the answer. | The integration test checks a cited answer about incident ownership and an unrelated question that returns no citations. |
+| Rubric scoring and targeted practice | Checks the free-text response for configured signals covering incident context and ownership acknowledgement. Missed criteria drive practice guidance and give Leo something specific to address on reassessment. | The built-in sample covers **1 of 2** criteria. The revised sample covers **2 of 2**. The test checks the practice guidance and the saved attempts. These are fixture results. |
+
+The [workflow suite](tests/test_workflow.py) checks the guided path with outbound HTTP blocked. The optional provider tests use simulated Gemini and OpenAI responses to verify request handling, including Gemini retry and offline recovery and OpenAI structured output. The offline rubric estimates coverage using text signals and is sensitive to phrasing.
 
 ## Key Features
 
@@ -98,8 +113,6 @@ flowchart TB
 - **Retrieve published guidance with citations.** The guided assistant uses local text search. The full workspace uses FAISS over hashed text vectors, with NumPy similarity search when FAISS is unavailable.
 - **Practice and reassess.** The new joiner submits a free-text response, sees criterion-level feedback, and can try again. Offline scores estimate rubric coverage from configured text signals, so phrasing can affect the result.
 - **Manage a transfer.** The full workspace supports role-based access, assigned transfers, activity history, DOCX handover export, and a management report.
-
-The guided workflow runs without an API key. Gemini can generate the opening question in the separate quick rehearsal. The full workspace optionally uses OpenAI structured responses for tasks such as interviews and rubric evaluation. The people, incidents, and [sample work records](demo/) are fictional.
 
 ## Tech Stack
 
@@ -129,7 +142,7 @@ tests/        Workflow integration tests
 Install **Node.js 22** with npm, **Python 3.12**, and Git. Clone the repository.
 
 ```bash
-git clone https://github.com/RiyanBhargava/hah26-hackafterclaude.git
+git clone https://github.com/Chirudeva-Reddy/hah26-hackafterclaude.git
 cd hah26-hackafterclaude
 ```
 
@@ -191,8 +204,16 @@ Run `npm run build` to type-check and verify the frontend bundle. Run `.venv/bin
 
 </details>
 
+## Data, Models, and Credits
+
+| Resource | Use and attribution |
+| --- | --- |
+| Atlas API demo fixtures | Team-authored fictional [work records](demo/), [seed data](backend/seed.py), and [guided scenario and rubric](backend/journey.py). The repository uses these fixtures as its demo dataset and specifies no separate dataset license. |
+| Google Gemini Developer API | Optional model `gemini-3.1-flash-lite` generates the opening question for the separate quick rehearsal. Access is governed by the [Gemini API terms](https://ai.google.dev/gemini-api/terms). |
+| OpenAI Responses API | Optional model `gpt-4.1-mini` provides structured responses in the full workspace, including interview prompts and rubric evaluation. Access is governed by the [OpenAI Services Agreement](https://openai.com/policies/services-agreement/). The [OpenAI Python SDK](https://github.com/openai/openai-python) uses Apache-2.0. |
+
 <details>
-<summary>Data, libraries, and credits</summary>
+<summary>Library and asset licenses</summary>
 
 | Libraries and assets | License and attribution |
 | --- | --- |
@@ -203,9 +224,11 @@ Run `npm run build` to type-check and verify the frontend bundle. Run `.venv/bin
 | [FastAPI](https://github.com/fastapi/fastapi), [SQLAlchemy](https://github.com/sqlalchemy/sqlalchemy), [Pydantic](https://github.com/pydantic/pydantic), [pytest](https://github.com/pytest-dev/pytest) | MIT |
 | [Uvicorn](https://github.com/Kludex/uvicorn), [NetworkX](https://github.com/networkx/networkx), [pypdf](https://github.com/py-pdf/pypdf), [python-dotenv](https://github.com/theskumar/python-dotenv), [HTTPX](https://github.com/encode/httpx) | BSD-3-Clause |
 | [FAISS](https://github.com/facebookresearch/faiss) and [FAISS CPU wheels](https://github.com/kyamagu/faiss-wheels), [NumPy](https://github.com/numpy/numpy) | FAISS MIT. NumPy BSD-3-Clause, with bundled notices in its distribution |
-| [SQLite](https://www.sqlite.org/copyright.html), [Psycopg](https://github.com/psycopg/psycopg) | SQLite public domain. Psycopg LGPL-3.0-only |
+| [SQLite](https://www.sqlite.org/copyright.html), [PostgreSQL](https://www.postgresql.org/about/licence/), [Psycopg](https://github.com/psycopg/psycopg) | SQLite public domain, PostgreSQL License, Psycopg LGPL-3.0-only |
 | [cryptography](https://github.com/pyca/cryptography) (Fernet encryption of the guided demo run) | Apache-2.0 or BSD-3-Clause |
-| Pitch deck background art from a [Slidesgo](https://slidesgo.com) template | Slidesgo free license, attribution on the deck’s Q&A slide |
+| Pitch deck background art from [Slidesgo](https://slidesgo.com) | [Slidesgo template usage and attribution terms](https://slidesgo.com/faqs). The deck’s Q&A slide credits Slidesgo. |
+| [python-pptx](https://github.com/scanny/python-pptx), [PyYAML](https://github.com/yaml/pyyaml), [lxml](https://github.com/lxml/lxml) | Deck build tooling. python-pptx and PyYAML are MIT. lxml is BSD-3-Clause. |
+| [Mermaid](https://github.com/mermaid-js/mermaid), [Shields.io](https://github.com/badges/shields) | README diagram and badges. Mermaid is MIT. Shields.io is MIT or Apache-2.0. |
 | [DM Sans](https://fontsource.org/fonts/dm-sans) by Colophon Foundry and [Manrope](https://fontsource.org/fonts/manrope) by Mikhail Sharanda, packaged by Fontsource | SIL Open Font License 1.1. Font files are served locally |
 
 See [`package-lock.json`](package-lock.json) and [`requirements.txt`](requirements.txt) for dependency details and consult upstream notices for bundled components.
