@@ -27,7 +27,7 @@ layout: stats
 kicker: Problem Statement
 transition: {type: morph, dur: 1.0}
 title: Expertise leaves when people leave
-intro: When experienced employees resign, retire or change roles, their successors and managers lose years of practical knowledge, decision-making experience and problem-solving techniques.
+intro: "Who is affected: successors and their managers. When experienced employees resign, retire or change roles, they lose years of practical knowledge, decision-making experience and problem-solving techniques."
 stats:
   - {value: 84%, label: of surveyed senior leaders are concerned about knowledge loss from retiring employees}
   - {value: 41%, label: of surveyed organizations rarely or never capture knowledge from departing retirees}
@@ -36,7 +36,7 @@ costs_label: Business consequences
 costs: [Loss of undocumented expertise, Longer employee onboarding, Repeated mistakes and operational disruptions, Heavy dependency on a few experienced people]
 source: "Source: APQC, The Great Retirement: Knowledge Loss, AI and the Workforce Shift (2025). Global survey, not UAE-specific."
 notes: |
-  40 seconds. Who is affected: the departing expert, the successor who inherits the work,
+  30 seconds. Who is affected: the departing expert, the successor who inherits the work,
   and the manager who owns the risk. Lead with 84%, land on 8%, then the consequences.
   https://www.apqc.org/resource-library/resource-listing/great-retirement-knowledge-loss-ai-and-workforce-shift-survey
   https://www.apqc.org/resource-library/resource/navigating-great-retirement-km-ai
@@ -53,7 +53,7 @@ head: [Today's tools, Where they fall short]
 rows:
   - [Handover documents, Rushed. Miss the reasoning.]
   - [Notion / Confluence, Only as good as what people write]
-  - [Enterprise RAG chatbots, Can't retrieve what was never captured]
+  - [Enterprise AI search (RAG), Can't retrieve what was never captured]
   - [Learning platforms, Generic. Not organization-specific.]
   - [Tacivo / AI capture tools, Strong capture. We add successor verification.]
 notes: |
@@ -65,7 +65,7 @@ notes: |
 
 ```yaml
 layout: loop
-kicker: Proposed Solutions
+kicker: Proposed Solution
 transition: {type: morph, dur: 0.8}
 title: One loop, expert to successor
 steps:
@@ -75,7 +75,7 @@ steps:
   - {n: "04", name: Verified knowledge base, body: Human-reviewed and source-linked}
   - {n: "05", name: Knowledge transfer, body: Personalized handover plus AI assistant}
   - {n: "06", name: Scenario verification, body: Test. Retrain. Reassess.}
-footer: Offline by default. Employees verify everything that gets shared.
+footer: Offline by default. Employees verify drafts before anything is shared.
 notes: |
   15 seconds. Walk the snake: capture, discover, extract, preserve, transfer, verify.
   Then: "Let me show you." Switch to the demo.
@@ -111,12 +111,16 @@ parts:
   - {name: Grounded retrieval, does: Answers only from the published handover with citations, tested: Cites the source or says evidence is insufficient}
   - {name: Scenario scoring, does: Scores the new joiner's answer against the expert's rubric, tested: Context only scores 1 of 2; with acknowledgement 2 of 2}
 evidence: "13 automated tests pass (pytest), covering capture to reassessment end to end."
-caption: Gap flags and scores are hypotheses for human review. Offline rules and FAISS by default; Gemini Flash-Lite optional.
+caption: "Guided demo runs fully offline: rule-based follow-ups, keyword retrieval, rubric scoring. Full workspace adds FAISS search and optional OpenAI; Gemini powers the quick rehearsal."
 notes: |
   55 seconds. AI is the core loop, not an add-on: it decides what to ask, what is
   missing, what to answer and whether the successor understood.
   Tests: python -m pytest -q (13 passed) and npm run build. Rubric results are fixtures.
   Limits: phrase variation can affect the offline score, so use it to plan practice.
+  If asked "isn't this just rules?": the demo is deliberately offline and inspectable;
+  the same interfaces take FAISS semantic search and an LLM (OpenAI gpt-4.1-mini in the
+  full workspace, Gemini Flash-Lite in the quick rehearsal). Gap flags and scores are
+  hypotheses for human review, not verdicts.
 ```
 
 ## 7. Impact & next steps (~1 min)
@@ -142,7 +146,7 @@ next:
     - {k: Rubric validation, v: Test scoring on real reviewed answers}
 measure: "Success measures: critical gaps closed, and more rubric criteria covered after practice."
 notes: |
-  45 seconds. Feasibility: the prototype already runs the full loop on fictional data;
+  40 seconds. Feasibility: the prototype already runs the full loop on fictional data;
   a pilot swaps simulated events for real integrations.
 ```
 
@@ -183,7 +187,7 @@ notes: |
 layout: flow
 kicker: Knowledge Transfer & Verification
 transition: {type: morph, dur: 1.0}
-title: Captured ≠ transferred
+title: Captured isn't transferred
 kb: {n: "04", name: Verified knowledge base, body: Procedures and decision reasoning}
 transfer: {n: "05", name: Handover + AI assistant, body: Personalized and source-grounded}
 assess: {n: "06", name: Scenario assessment, body: Against expert-approved criteria}
@@ -210,11 +214,11 @@ arch:
   right: {name: FAISS retrieval, body: Cited answers}
   bottom: {name: React + FastAPI app, body: SQLite and rubric scoring}
 controls:
-  - {k: Access, v: Role-based access and approval before publishing}
-  - {k: Protection, v: Encrypted runs and redacted drafts}
-  - {k: Oversight, v: Audit logs and employee verification}
-  - {k: AI, v: Offline rules by default; Gemini optional}
-caption: "Stack: React · TypeScript · FastAPI · SQLite · NetworkX · FAISS · Gemini Flash-Lite (optional). Pilot: self-hosted LLM."
+  - {k: Access, v: Role-based access and approval before publishing (full workspace)}
+  - {k: Protection, v: Encrypted demo run and redacted drafts}
+  - {k: Oversight, v: Audit logs (full workspace) and employee verification}
+  - {k: AI, v: Offline rules by default; OpenAI and Gemini optional}
+caption: "Stack: React · TypeScript · FastAPI · SQLite · NetworkX · FAISS · OpenAI / Gemini (optional). Pilot: self-hosted LLM."
 notes: |
   Appendix for Q&A. With a Gemini or OpenAI key configured, relevant authorized text
   goes to that provider (OpenAI with response storage disabled). Offline mode keeps
@@ -239,7 +243,7 @@ rows:
   - [Personalized retraining and reassessment, Varies, Not confirmed, ✓]
   - [Fully local AI deployment, Varies, Not confirmed, Proposed]
 note: Tacivo already supports continuous capture, AI interviews, connected knowledge bases and knowledge-risk assessments.
-claim: "Our differentiation: proactive knowledge risk detection, continuous decision capture, closed-loop successor assessment and local AI deployment, combined."
+claim: "Our differentiation: closed-loop successor assessment — we test whether the successor can apply the knowledge, then retrain."
 caption: "Unconfirmed competitor features are not necessarily absent. Source: tacivo.com / tacivo.com/docs"
 notes: |
   Appendix for Q&A. "Not confirmed" means not verified publicly; do not claim exclusivity.

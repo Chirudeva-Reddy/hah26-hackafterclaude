@@ -7,17 +7,17 @@ Built to the Hack After Hours pitch guide: 5 minutes live, then 3 minutes of que
 
 | Segment | Slides | Time |
 |---|---|---|
-| Problem | 1 Title · 2 Problem Statement · 3 Existing Solutions · 4 Proposed Solution | ~1.25 min |
+| Problem | 1 Title · 2 Problem Statement · 3 Existing Solutions · 4 Proposed Solution | ~1 min |
 | Demo | 5 Live demo (Maya → Leo on-call handoff) | ~2 min |
 | AI / data | 6 AI & Data Component: four parts, how each was tested, 13 passing tests | ~1 min |
-| Impact | 7 Impact & Next Steps: who benefits, what we build next, success measures | ~0.75 min |
+| Impact | 7 Impact & Next Steps: who benefits, what we build next, success measures | ~40 s |
 | Q&A | 8 Thank you / team · appendix 9–12 (capture, transfer & verify, architecture, comparison) | 3 min |
 
 | Path | What |
 |---|---|
 | `src/slides.cleaned.md` | All slide copy, speaker notes and transitions. Edit here. |
 | `src/theme.json` | Colors, type sizes, canvas. |
-| `src/assets/` | Blob art from the original Slidesgo template (credited on the last slide). |
+| `src/assets/` | Blob art from the original Slidesgo template (credited on the Q&A slide, 8, and in the root README). |
 | `scripts/build_pptx.py` | Builds the deck and injects native PowerPoint transitions. |
 | `dist/presentation.pptx` | Built deck (present from this for Morph). |
 
