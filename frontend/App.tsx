@@ -1,8 +1,9 @@
-import { ArrowUpRight, AudioLines, BookOpen, ChevronDown, ClipboardCheck, Database, FileStack, LayoutGrid, LogOut, Menu, Network, RefreshCw, ShieldCheck, TriangleAlert, UsersRound, X } from 'lucide-react'
+import { ArrowUpRight, AudioLines, BookOpen, ChevronDown, ClipboardCheck, FileStack, LayoutGrid, LogOut, Menu, Network, ShieldCheck, UsersRound, X } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, hasSession, setSession, type Account, type Config, type Detail, type Role, type Transfer } from './api'
-import { Avatar, Badge, Brand, Feedback, Loading, Message, roleLabels, useAction } from './components'
+import { Avatar, Badge, Brand, Eyebrow, Feedback, Loading, Message, roleLabels, useAction } from './components'
+import { Landing } from './landing/Landing'
 import { WorkspaceContext } from './store'
 
 const Dashboard = lazy(() => import('./overview').then(module => ({default: module.Dashboard})))
@@ -35,42 +36,6 @@ function destinationFor(role: Role, destination: string | null = null) {
   return valid ? destination! : '/app'
 }
 
-function Landing({config}: {config: Config | null}) {
-  return <div className="landing">
-    <header className="landing-nav"><Link to="/" aria-label="Continuity AI home"><Brand/></Link><div><a className="landing-workflow" href="#workflow">How it works</a><Link to="/login" className="btn secondary">Sign in</Link></div></header>
-    <main id="main-content">
-      <section className="landing-hero">
-        <div className="landing-copy">
-          <span className="landing-eyebrow"><span/> FUTURE OF WORK · KNOWLEDGE TRANSFER</span>
-          <h1>Employees leave.<br/>Their knowledge <em>shouldn't.</em></h1>
-          <p>Capture the experience behind the work. Give the next person a verified handover, answers with sources, and a way to practice the decisions that matter.</p>
-          <div className="actions"><Link className="btn primary" to={config?.mode === 'live' ? '/login' : '/demo'}>{config?.mode === 'live' ? 'Open workspace' : 'Start guided demo'} <ArrowUpRight size={17}/></Link><a href="#workflow" className="btn secondary">See the workflow</a></div>
-        </div>
-        <div className="hero-visual" aria-label="Illustration of a verified engineer handover">
-          <div className="orbit orbit-a"/><div className="orbit orbit-b"/><div className="orbit orbit-c"/>
-          <div className="visual-card visual-document"><div className="visual-card-head"><span className="feature-icon"><BookOpen size={19}/></span><div><b>Engineering handover</b><small>Atlas API · Platform Engineering</small></div><span className="visual-verified"><ShieldCheck size={18}/></span></div>
-            <div className="visual-card-body"><span><i/> Incident response</span><span><i/> Recovery checklist</span><span><i/> Escalation contacts</span></div>
-            <div className="visual-card-foot"><Avatar name="Maya Chen"/><div><b>Maya Chen</b><small>Departing engineer</small></div><Badge tone="green">Verified</Badge></div></div>
-          <div className="visual-float visual-gap"><TriangleAlert size={19}/><div><b>Knowledge gap</b><small>Recovery decision criteria</small></div></div>
-          <div className="visual-float visual-interview"><AudioLines size={20}/><div><b>Interview captured</b><small>Recovery checks recorded</small></div></div>
-        </div>
-      </section>
-      <section className="landing-process" id="workflow"><div className="process-heading"><h2>Complete system workflow</h2><p>Capture starts during everyday work and continues as procedures change.</p></div><ol className="process-grid">{([
-        [FileStack, 'Continuous knowledge capture', 'Collect documents, work events, and employee updates in a single evidence feed.'],
-        [Network, 'Knowledge dependency mapping', 'Connect the evidence to responsibilities, systems, and the people who support them.'],
-        [TriangleAlert, 'Knowledge gap detection', 'Check new evidence for missing guidance and reported changes.'],
-        [AudioLines, 'Adaptive AI interviews', 'Ask employees about the decisions and exceptions behind real work.'],
-        [ShieldCheck, 'Human verification', 'Have the employee verify captured guidance before the manager publishes it.'],
-        [Database, 'Living knowledge base', 'Keep approved guidance available and review fresh evidence as it arrives.'],
-        [BookOpen, 'Intelligent handover and assistant', 'Give the successor approved procedures and answers with source citations.'],
-        [ClipboardCheck, 'Scenario-based assessment', 'Evaluate how the successor explains a practical decision against an approved rubric.'],
-        [RefreshCw, 'Retraining and reassessment', 'Review missed criteria, practice with a supervisor, and compare subsequent attempts.'],
-      ] as const).map(([Step, title, desc]) => <li key={title}><span className="feature-icon"><Step size={22}/></span><h3>{title}</h3><p>{desc}</p></li>)}</ol></section>
-    </main>
-    <footer className="landing-footer"><Brand/><span>Built for knowledge transfer across teams.</span><Link to="/login">Open workspace</Link></footer>
-  </div>
-}
-
 function Login({config, signedIn, switchRole}: {config: Config | null; signedIn: (account: Account) => void; switchRole: boolean}) {
   const action = useAction()
   const navigate = useNavigate()
@@ -93,11 +58,12 @@ function Login({config, signedIn, switchRole}: {config: Config | null; signedIn:
     const data = new FormData(event.currentTarget)
     void connect('/login', Object.fromEntries(data))
   }
-  return <main className="login-wrap" id="main-content"><Link to="/" className="login-brand"><Brand/></Link><div className="login-card panel"><span className="feature-icon"><ShieldCheck size={25}/></span><h1>{switchRole ? 'Switch workspace role' : 'Welcome to Continuity'}</h1><p className="muted">Access your knowledge transfer workspace.</p>
+  return <main className="login-wrap" id="main-content"><Link to="/" className="login-brand" aria-label="Continuity AI home"><Brand/></Link><div className="login-card panel"><div className="login-card-head"><span className="feature-icon"><ShieldCheck size={22}/></span><Eyebrow>{config?.mode === 'demo' ? 'Fictional workspace' : 'Workspace access'}</Eyebrow></div><h1>{switchRole ? 'Switch workspace role' : 'Welcome to Continuity'}</h1><p className="muted">Access your knowledge transfer workspace.</p>
     {!config && <Loading text="Checking workspace configuration…"/>}
-    {config?.mode === 'demo' && <div className="demo-login"><Badge tone="purple">Demo mode</Badge><p>Choose a role in the fictional Northstar Labs workspace.</p><div className="role-buttons">{([['manager', UsersRound], ['departing', AudioLines], ['replacement', BookOpen]] as const).map(([role, Icon]) => <button className={`role-button ${role === suggestedRole ? 'suggested-role' : ''}`} key={role} disabled={action.busy} onClick={() => void connect('/demo/' + role)}><Icon size={19}/><span>{roleLabels[role]}</span><ArrowUpRight size={16}/></button>)}</div></div>}
+    {config?.mode === 'demo' && <div className="demo-login"><Badge tone="purple">Demo mode</Badge><p>Choose a role in the fictional Northstar Labs workspace.</p><div className="role-buttons">{([['manager', UsersRound], ['departing', AudioLines], ['replacement', BookOpen]] as const).map(([role, Icon]) => <button className={`role-button ${role === suggestedRole ? 'suggested-role' : ''}`} key={role} disabled={action.busy} onClick={() => void connect('/demo/' + role)}><Icon size={18}/><span>{roleLabels[role]}</span><ArrowUpRight size={16}/></button>)}</div></div>}
     <Feedback action={action}/>
     {(!switchRole || config?.mode === 'live') && (config?.mode === 'demo' ? <details className="work-login"><summary>Sign in with a work account</summary><CredentialsForm submit={onSubmit} busy={action.busy}/></details> : <CredentialsForm submit={onSubmit} busy={action.busy}/>)}
+    {config?.mode === 'demo' && <div className="guided-login-foot"><span>Prefer the guided walkthrough?</span><Link className="text-link" to="/demo/login">Open guided demo</Link></div>}
   </div></main>
 }
 
@@ -144,7 +110,7 @@ function Shell({user, config, signOut}: {user: Account; config: Config; signOut:
     <div className="shell">
       {drawer && <button className="overlay" aria-label="Close navigation" onClick={() => setDrawer(false)}/>}
       <aside className={`sidebar ${drawer ? 'sidebar-open' : ''}`}>
-        <Link className="sidebar-brand" to={base}><Brand/></Link>
+        <Link className="sidebar-brand" to={base} aria-label="Workspace overview"><Brand/></Link>
         <div className="workspace-name">{config.mode === 'demo' ? 'Northstar Labs' : 'Continuity Workspace'}</div>
         <nav className="stage-nav nav-group" aria-label="Workflow navigation">{permitted.filter(stage => tid !== 'workspace' || stage.label === 'Overview').map(stage => {
           const Icon = stage.icon
@@ -158,7 +124,7 @@ function Shell({user, config, signOut}: {user: Account; config: Config; signOut:
       <div className="workspace-main">
         <header className="workspace-header">
           <button className="icon-button mobile-menu" aria-label={drawer ? 'Close menu' : 'Open menu'} onClick={() => setDrawer(!drawer)}>{drawer ? <X size={22}/> : <Menu size={22}/>}</button>
-          <div className="breadcrumbs"><b>{currentStage?.label || 'Overview'}</b></div>
+          <div className="breadcrumbs"><span>{config.mode === 'demo' ? 'Northstar Labs' : 'Workspace'}</span><span aria-hidden="true">/</span><b>{currentStage?.label || 'Overview'}</b></div>
           <div className="top-actions">{transfers.length > 1 && <select aria-label="Select transfer" value={tid} onChange={event => navigation('/app/' + event.target.value + (path ? '/' + path.split('/')[0] : ''))}><option disabled value="workspace">Select transfer</option>{transfers.map(t => <option key={t.id} value={t.id}>{t.employee}</option>)}</select>}
             {config.mode === 'demo' ? <><Badge tone="purple">Demo</Badge><Link className="top-demo" to={switchLink}>Switch role <ChevronDown size={13}/></Link></> : config.ai === 'offline' ? <Badge tone="purple">Offline AI</Badge> : <Badge tone="green">OpenAI enabled</Badge>}
           </div>

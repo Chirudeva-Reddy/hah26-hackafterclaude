@@ -3,8 +3,11 @@ import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { Risk, Role, Source } from './api'
 
+export function Eyebrow({children, dot = false, className = ''}: {children: ReactNode; dot?: boolean; className?: string}) {
+  return <span className={`eyebrow ${className}`.trim()}>{dot && <span className="eyebrow-dot" aria-hidden="true"/>}{children}</span>
+}
 export function Brand() {
-  return <span className="brand"><span className="brand-mark"><Layers3 size={20}/></span><span>Continuity <b>AI</b></span></span>
+  return <span className="brand"><span className="brand-mark"><Layers3 size={19}/></span><span>Continuity <b>AI</b></span></span>
 }
 export function Avatar({name, className = ''}: {name: string; className?: string}) {
   return <span className={`avatar ${className}`} aria-hidden="true">{name.split(' ').slice(0, 2).map(word => word[0]).join('')}</span>
@@ -12,8 +15,11 @@ export function Avatar({name, className = ''}: {name: string; className?: string
 export function Badge({children, tone = 'neutral'}: {children: ReactNode; tone?: string}) {
   return <span className={`badge badge-${tone}`}>{children}</span>
 }
-export function PageTitle({title, description, action}: {title: string; description?: string; action?: ReactNode}) {
-  return <header className="page-title"><div><h1>{title}</h1>{description && <p>{description}</p>}</div>{action && <div className="title-actions">{action}</div>}</header>
+export function Panel({children, className = '', as: Tag = 'section', ...rest}: {children: ReactNode; className?: string; as?: 'section' | 'div' | 'aside' | 'article'} & Record<string, unknown>) {
+  return <Tag className={`panel ${className}`.trim()} {...rest}>{children}</Tag>
+}
+export function PageTitle({title, description, eyebrow, action}: {title: string; description?: string; eyebrow?: string; action?: ReactNode}) {
+  return <header className="page-title"><div>{eyebrow && <Eyebrow className="page-eyebrow">{eyebrow}</Eyebrow>}<h1>{title}</h1>{description && <p>{description}</p>}</div>{action && <div className="title-actions">{action}</div>}</header>
 }
 export function Empty({title, children}: {title: string; children?: ReactNode}) {
   return <div className="empty"><span className="feature-icon"><FileText size={21}/></span><h3>{title}</h3>{children && <div className="muted">{children}</div>}</div>

@@ -3,7 +3,7 @@ import { Background, Controls, ReactFlow } from '@xyflow/react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { type Account, type GraphData, type Result, type Source } from './api'
-import { Avatar, Badge, Brand, Feedback, Loading, Status, useAction } from './components'
+import { Avatar, Badge, Brand, Eyebrow, Feedback, Loading, Status, useAction } from './components'
 
 type Stage = 'capture' | 'discover' | 'extract' | 'preserve' | 'transfer' | 'assess'
 type Command = 'update' | 'decision' | 'reply' | 'verify' | 'ask' | 'assess'
@@ -66,7 +66,7 @@ function DependencyMap({data}: {data: GraphData}) {
     return data.nodes.map(node => {
       const column = columns[node.kind] ?? 0
       return {id:node.id, data:{label:node.label}, position:{x:column*177,y:offsets[column]++*67}, style:{
-        width:146, padding:7, fontSize:12, borderRadius:7, borderColor:node.kind === 'Knowledge' ? '#e3a989' : '#cbbceb',
+        width:146, padding:7, fontSize:12, borderRadius:7, color:'#1c1a2f', borderColor:node.kind === 'Knowledge' ? '#e3a989' : '#cbbceb',
         background:node.kind === 'Knowledge' ? '#fff1e6' : node.kind === 'Source' ? '#f7f6fb' : '#f0e8ff',
       }}
     })
@@ -136,8 +136,12 @@ export function GuidedDemo() {
   return <main className="login-wrap" id="main-content">
     <Link to="/" className="login-brand" aria-label="Continuity AI home"><Brand/></Link>
     <section className="panel login-card guided-login">
-      <Badge tone="purple">Fictional workspace</Badge>
-      <h1>{account ? account.label + ' sign-in' : 'Sign in to Continuity AI'}</h1>
+      <div className="login-card-head">
+        <Eyebrow>Guided demo · Atlas API</Eyebrow>
+        <Badge tone="purple">Fictional workspace</Badge>
+      </div>
+      <h1>{account ? account.label + ' sign-in' : 'Choose your guided role'}</h1>
+      <p className="muted">{account ? 'Start this tab session to continue the Atlas checkout handoff.' : 'Use one browser tab to walk through Maya’s handoff and Leo’s onboarding.'}</p>
       {loginRole && account ? <>
         <div className="guided-login-account"><Avatar name={account.name}/><div><b>{account.name}</b><small>{account.detail}</small></div></div>
         <Feedback action={login}/>
@@ -149,6 +153,10 @@ export function GuidedDemo() {
           return <Link key={role} className="guided-login-account" to={`/demo/login/${role}`}><Avatar name={choice.name}/><div><b>{choice.label}</b><small>{choice.name} · {choice.detail}</small></div><ArrowRight size={17}/></Link>
         })}
       </div>}
+      <div className="guided-login-foot">
+        <Link className="text-link" to="/demo/quick">Try 1-minute demo</Link>
+        <Link className="text-link" to="/login">Full workspace</Link>
+      </div>
     </section>
   </main>
 }
@@ -251,7 +259,7 @@ function GuidedWorkspace({session, role, signOut}: {session: DemoSession; role: 
       <div className="actions">{!isJoiner && <button className="btn quiet small" disabled={action.busy || pending} onClick={reset}>Restart demo</button>}<button className="btn quiet small" disabled={action.busy} onClick={signOut}>Sign out</button><Link className="btn secondary small" to="/login">Full workspace</Link></div>
     </header>
     <main className="journey-main" id="main-content">
-      <div className="journey-heading"><div><h1>{isJoiner ? 'Atlas onboarding' : 'Atlas checkout handoff'}</h1><p>{isJoiner ? 'Read your handover and practice an on-call decision.' : 'Capture an on-call decision and publish it for the next engineer.'}</p></div><Badge tone="purple">Fictional workspace</Badge></div>
+      <div className="journey-heading"><div><Eyebrow className="page-eyebrow">{isJoiner ? 'Stage 2 · Onboarding' : 'Stage 1 · Handover capture'}</Eyebrow><h1>{isJoiner ? 'Atlas onboarding' : 'Atlas checkout handoff'}</h1><p>{isJoiner ? 'Read your handover and practice an on-call decision.' : 'Capture an on-call decision and publish it for the next engineer.'}</p></div><Badge tone="purple">Fictional workspace</Badge></div>
       <nav className={`journey-steps ${isJoiner ? 'journey-steps-joiner' : ''}`} aria-label={isJoiner ? 'Onboarding steps' : 'Employee steps'}>{(isJoiner ? stages.slice(4) : stages.slice(0,4)).map(({id,label,icon:Icon}) => <button type="button" key={id} onClick={() => navigate(id)} disabled={!levels[id] || action.busy} aria-current={step === id ? 'step' : undefined}><Icon size={18}/>{isJoiner && id === 'assess' ? 'Assessment' : label}</button>)}</nav>
       {pending ? <Loading/> : <><Feedback action={action}/>
         {isJoiner && !run && <section className="panel journey-panel journey-reading"><h2>{access ? 'Handover unavailable' : 'No published handover yet'}</h2><p className="muted">{loadError || 'Sign in as Maya and publish the Atlas handover in this tab to begin onboarding.'}</p>{access && <button className="btn secondary journey-spaced" onClick={() => {setPending(true);setLoadError('');setRefreshCount(count => count + 1)}}>Check again</button>}</section>}

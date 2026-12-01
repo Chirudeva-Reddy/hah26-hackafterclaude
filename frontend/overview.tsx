@@ -49,28 +49,39 @@ export function Dashboard() {
   ]
 
   return <div className="dashboard">
-    <PageTitle title="Transfer overview" description={transfer.team} action={<>
+    <PageTitle eyebrow="Workspace overview" title="Transfer overview" description={transfer.team} action={<>
       <Link className="btn secondary" to={to('employee')}>Employee profile</Link>
       {manager && <Link className="btn secondary" to={to('employee?create=transfer')}><Plus size={17}/> New transfer</Link>}
     </>}/>
-    <div className="overview-people">
-      <div><Avatar name={transfer.employee}/><span><b>{transfer.employee}</b><small>{transfer.title}</small></span></div>
-      <span className="people-arrow" aria-label="Handing over to"><ChevronRight size={18}/></span>
-      <div><Avatar name={transfer.replacement}/><span><b>{transfer.replacement}</b><small>Replacement employee</small></span></div>
+    <div className="overview-strip">
+      <section className="panel overview-people-card" aria-label="Transfer assignment">
+        <div className="overview-people-meta">
+          <Badge tone="purple">{m.progress}% complete</Badge>
+          <span className="muted caption">Due {dateLabel(transfer.due)}</span>
+        </div>
+        <div className="overview-people">
+          <div><Avatar name={transfer.employee}/><span><b>{transfer.employee}</b><small>{transfer.title}</small></span></div>
+          <span className="people-arrow" aria-label="Handing over to"><ChevronRight size={18}/></span>
+          <div><Avatar name={transfer.replacement}/><span><b>{transfer.replacement}</b><small>Replacement employee</small></span></div>
+        </div>
+        <Progress value={m.progress}/>
+      </section>
+      <section className="overview-next" aria-label="Next action">
+        <span className="feature-icon"><next.icon size={22}/></span>
+        <div><h2>{next.title}</h2>{next.description && <p>{next.description}</p>}</div>
+        <Link className="btn primary" to={to(next.path)}>{next.label}</Link>
+      </section>
     </div>
-    <section className="overview-next" aria-label="Next action">
-      <span className="feature-icon"><next.icon size={23}/></span>
-      <div><h2>{next.title}</h2>{next.description && <p>{next.description}</p>}</div>
-      <Link className="btn primary" to={to(next.path)}>{next.label}</Link>
-    </section>
-    <section className="overview-workflow" aria-labelledby="workflow-heading">
-      <h2 id="workflow-heading">Transfer workflow</h2>
-      <div className="workflow-grid">{steps.map(({title, description, path, icon: Icon}) => <Link className="panel workflow-card" to={to(path)} key={path}><span className="stat-icon"><Icon size={18}/></span><h3>{title}</h3><p>{description}</p><ChevronRight size={17} aria-hidden="true"/></Link>)}</div>
-    </section>
-    <section className="panel overview-summary" aria-labelledby="summary-heading">
-      <div className="panel-heading"><h2 id="summary-heading">Progress at a glance</h2><Link className="text-link" to={to('report')}>View progress report</Link></div>
-      <dl>{metrics.map(metric => <div key={metric.label}><dt>{metric.label}</dt><dd>{metric.value}</dd></div>)}</dl>
-    </section>
+    <div className="overview-columns">
+      <section className="panel overview-workflow" aria-labelledby="workflow-heading">
+        <div className="panel-heading"><h2 id="workflow-heading">Transfer workflow</h2><Badge tone="neutral">{steps.length} stages</Badge></div>
+        <div className="workflow-grid">{steps.map(({title, description, path, icon: Icon}) => <Link className="workflow-card" to={to(path)} key={path}><span className="stat-icon"><Icon size={18}/></span><h3>{title}</h3><p>{description}</p><ChevronRight size={17} aria-hidden="true"/></Link>)}</div>
+      </section>
+      <section className="panel overview-summary" aria-labelledby="summary-heading">
+        <div className="panel-heading"><h2 id="summary-heading">Progress at a glance</h2><Link className="text-link" to={to('report')}>View progress report</Link></div>
+        <dl>{metrics.map(metric => <div key={metric.label}><dt>{metric.label}</dt><dd>{metric.value}</dd></div>)}</dl>
+      </section>
+    </div>
     {transfers.length > 1 && <section className="panel dashboard-panel active-transfer"><div className="panel-heading"><h2>Active transfers</h2></div>
       <div className="table-scroll"><table><thead><tr><th>Employee</th><th>Replacement</th><th>Due date</th><th>Transfer progress</th></tr></thead><tbody>{transfers.map(item => <tr key={item.id}><td><Link className="person-link" to={'/app/' + item.id}><Avatar name={item.employee}/><span><b>{item.employee}</b><small>{item.title}</small></span></Link></td><td>{item.replacement}</td><td>{dateLabel(item.due)}</td><td><div className="table-progress"><Progress value={item.metrics.progress}/><b>{item.metrics.progress}%</b></div></td></tr>)}</tbody></table></div>
     </section>}
@@ -145,7 +156,7 @@ export function Report() {
   if (!transfer) return null
   const m = transfer.metrics
   const coverage = [
-    {name:'Resolved', value:m.resolved, color:'#7756ec'},
+    {name:'Resolved', value:m.resolved, color:'#6847df'},
     {name:'Awaiting review', value:m.in_review, color:'#ad9af9'},
     {name:'Open', value:m.gaps-m.resolved-m.in_review, color:'#ece8fe'},
   ]

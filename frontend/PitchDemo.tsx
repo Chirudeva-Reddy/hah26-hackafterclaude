@@ -2,7 +2,7 @@ import { ArrowRight, BookOpen, Check, ClipboardCheck, Clock3, MessageSquare, Use
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Result } from './api'
-import { Avatar, Badge, Brand, Feedback, Loading, useAction } from './components'
+import { Avatar, Badge, Brand, Eyebrow, Feedback, Loading, useAction } from './components'
 
 type Run = {
   id: string
@@ -89,10 +89,10 @@ export function PitchDemo() {
   return <div className="pitch">
     <header className="pitch-header">
       <Link to="/" aria-label="Continuity AI home"><Brand/></Link>
-      <div className="actions">{run && <button className="btn quiet small" disabled={action.busy} onClick={restart}>Restart demo</button>}<Link className="btn secondary small" to="/login">Full workspace</Link></div>
+      <div className="actions">{run && <button className="btn quiet small" disabled={action.busy} onClick={restart}>Restart demo</button>}<Link className="btn quiet small" to="/demo/login">Guided demo</Link><Link className="btn secondary small" to="/login">Full workspace</Link></div>
     </header>
     <main className="pitch-main" id="main-content">
-      <div className="pitch-intro"><Badge tone="purple"><Clock3 size={14}/> 1-minute demo</Badge><h1>From a work decision to a lesson</h1><p>See how an employee’s reasoning helps a new joiner handle the same situation.</p></div>
+      <div className="pitch-intro"><Eyebrow><Clock3 size={13}/> 1-minute demo · Atlas API</Eyebrow><h1>From a work decision to a lesson</h1><p>See how an employee’s reasoning helps a new joiner handle the same situation.</p></div>
       {loading ? <Loading text="Opening your rehearsal…"/> : <>
         <nav className="pitch-roles" aria-label="Demo roles">
           <button className={!joiner ? 'selected' : ''} onClick={() => setJoiner(false)} aria-pressed={!joiner}><Avatar name="Maya Chen"/><span><b>Employee</b><small>Maya Chen</small></span>{run?.note && <Check size={17}/>}</button>
